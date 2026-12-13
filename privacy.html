@@ -640,33 +640,88 @@ padding:20px!important;}
 .policy-back{display:block;max-width:760px;margin:0 auto 16px;
 color:#9fffd0;text-decoration:none;font-weight:700;padding:10px 0}
 </style>
+<style>
+html,body{min-height:100%;height:auto!important;overflow-x:hidden!important}
+body{padding:16px!important;margin:0!important}
+header.glass.wrap,.drawer,.drawer-overlay{display:none!important}
+main.wrap{margin:0 auto!important;padding:0!important;max-width:760px!important}
+#privacy-content{display:block!important;position:static!important;visibility:visible!important;opacity:1!important;transform:none!important;width:100%!important;max-width:760px!important;margin:16px auto!important;padding:20px!important}
+.policy-back{display:block;max-width:760px;margin:0 auto 16px;color:#176b49;text-decoration:none;font-weight:900;padding:10px 0}
+.policy-card a{color:#176b49;font-weight:800}
+</style>
 </head>
 <body>
+
 <a class="policy-back" href="miniapp.html">← Back to Markets</a>
-<section class="glass page policy-page active" id="page-privacy">
-<div class="kicker">GPH / INFORMATION CENTER</div>
+<main class="wrap">
+<section class="glass page policy-page active" id="privacy-content">
+  <div class="kicker">GPH / INFORMATION CENTER</div>
   <h2>Privacy Policy</h2>
-  <p class="policy-intro">A clear overview of how information may be handled when you interact with Gold Pips Hunter and its Telegram services.</p>
+  <p class="policy-intro">This Privacy Policy explains how Gold Pips Hunter (GPH) handles information when you use our Telegram bot, Mini App and related services.</p>
 
-    <div class="market-disclaimer">
-      <strong>IMPORTANT INFORMATION</strong>
-      This policy should reflect the bot's actual data practices. The
-      descriptions below cover information that may be processed and should
-      be reviewed before publication.
-    </div>
+  <div class="market-disclaimer">
+    <strong>IMPORTANT INFORMATION</strong>
+    By interacting with GPH services, you understand that Telegram processes information under its own privacy policy. GPH only describes the information handled by its own bot and services here.
+  </div>
 
-    <div class="policy-grid">
-      <section class="market-card policy-card">
-        <div class="section-top">
-          <span class="num">01</span>
-          <span class="section-label">DATA</span>
-        </div>
-        <h2>Information We May Process</h2>
-        <p>
-          When you interact with our Telegram bot, information may include
-          your Telegram user ID, public username, commands or messages sent
-          to the bot, and relevant group identifiers or details.
-        </p>
-      </section>
+  <div class="policy-grid">
+    <section class="market-card policy-card">
+      <div class="section-top"><span class="num">01</span><span class="section-label">INFORMATION</span></div>
+      <h2>Information We Process</h2>
+      <p>When you interact with the bot, Telegram may provide your Telegram user ID, public username, first name, chat ID, chat type, messages and commands. The bot processes information needed to respond to commands, verify admin permissions and operate its features.</p>
+    </section>
+
+    <section class="market-card policy-card">
+      <div class="section-top"><span class="num">02</span><span class="section-label">STORAGE</span></div>
+      <h2>Information We Store</h2>
+      <p>When a group administrator registers a group using /joinpromo, GPH stores that group's chat ID, title and type in its promo-data.json data file. Channel registrations store the channel ID, title and type. These records support the promotional messaging feature.</p>
+    </section>
+
+    <section class="market-card policy-card">
+      <div class="section-top"><span class="num">03</span><span class="section-label">ADMIN ACCESS</span></div>
+      <h2>Administrative Information</h2>
+      <p>The bot checks the configured administrator's Telegram user ID. An administrator unlock session is held temporarily in application memory for up to 12 hours. The admin key is configured as a private server environment variable and should never be shared publicly.</p>
+    </section>
+
+    <section class="market-card policy-card">
+      <div class="section-top"><span class="num">04</span><span class="section-label">YOUR CHOICES</span></div>
+      <h2>Group and Channel Opt-Out</h2>
+      <p>A group or channel administrator can request removal from GPH promotional registrations using the bot's /leavepromo command where supported. Group registration requires an administrator to use /joinpromo. Removing a registration does not delete messages already delivered by Telegram.</p>
+    </section>
+
+    <section class="market-card policy-card">
+      <div class="section-top"><span class="num">05</span><span class="section-label">PURPOSE</span></div>
+      <h2>How Information Is Used</h2>
+      <p>Information is used to operate bot commands, verify administrator permissions, manage registered promotional destinations, deliver requested bot responses and maintain service security and reliability. GPH does not describe this information as being sold to advertisers.</p>
+    </section>
+
+    <section class="market-card policy-card">
+      <div class="section-top"><span class="num">06</span><span class="section-label">THIRD PARTIES</span></div>
+      <h2>Telegram and Hosting Providers</h2>
+      <p>GPH uses Telegram to provide bot and messaging functionality and uses its hosting environment to run the service and store application data. Those providers may process information under their own terms and privacy policies. Their handling is not controlled by this policy.</p>
+    </section>
+
+    <section class="market-card policy-card">
+      <div class="section-top"><span class="num">07</span><span class="section-label">RETENTION</span></div>
+      <h2>Data Retention and Security</h2>
+      <p>Registered group and channel records remain in the bot's data file until removed through the available feature or by service maintenance. Temporary admin unlock information is held in memory. We take reasonable steps to restrict access, but no internet service or storage method can be guaranteed completely secure.</p>
+    </section>
+
+    <section class="market-card policy-card">
+      <div class="section-top"><span class="num">08</span><span class="section-label">CONTACT</span></div>
+      <h2>Questions and Requests</h2>
+      <p>For privacy questions or requests concerning information handled by GPH, contact our support team through <a href="https://t.me/Primee_Fx7">Telegram Support</a>. We may need enough information to identify the relevant chat or registration before handling a request.</p>
+    </section>
+
+    <section class="market-card policy-card">
+      <div class="section-top"><span class="num">09</span><span class="section-label">UPDATES</span></div>
+      <h2>Changes to This Policy</h2>
+      <p>This policy may be updated when GPH features or data practices change. The latest version will be published on this page. Please review it periodically.</p>
+    </section>
+  </div>
+  <p class="policy-intro">Gold Pips Hunter · Privacy Policy · Last updated: 13 December 2026</p>
+</section>
+</main>
+
 </body>
 </html>
