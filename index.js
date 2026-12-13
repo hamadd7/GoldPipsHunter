@@ -581,20 +581,38 @@ bot.catch(err => console.error("Bot error:", err));
 bot.launch().then(async () => {
   console.log("GOLD PIPS HUNTER online.");
 
-  await bot.telegram.setMyCommands([
+  const publicCommands = [
     { command: "start", description: "Open GPH main menu" },
     { command: "help", description: "Open help center" },
     { command: "about", description: "About GOLD PIPS HUNTER" },
     { command: "privacy", description: "Privacy policy" },
     { command: "terms", description: "Terms of use" },
-    { command: "support", description: "Contact support" },
+    { command: "support", description: "Contact support" }
+  ];
+
+  const adminCommands = [
+    ...publicCommands,
     { command: "id", description: "Show Telegram ID" },
     { command: "unlock", description: "Unlock owner admin access" },
     { command: "setpromo", description: "Set promotion message" },
     { command: "promostart", description: "Start scheduled promotions" },
     { command: "promostop", description: "Stop scheduled promotions" },
     { command: "stats", description: "View campaign statistics" }
-  ]);
+  ];
+
+  await bot.telegram.setMyCommands(publicCommands, {
+    scope: { type: "all_private_chats" }
+  });
+
+  await bot.telegram.setMyCommands(adminCommands, {
+    scope: { type: "chat", chat_id: ADMIN_ID }
+  });
+
+  await bot.telegram.setMyCommands(publicCommands, {
+    scope: { type: "all_group_chats" }
+  });
+
+  console.log("Public and admin commands configured.");
 
   try {
     await bot.telegram.setChatMenuButton({
