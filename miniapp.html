@@ -563,6 +563,19 @@ header.glass.wrap{
 body{padding-top:0!important}
 </style>
 
+<style>
+
+.policy-page .policy-intro{margin:0 0 15px;padding:16px;border:1px solid #fff;border-radius:18px;background:linear-gradient(145deg,#ffffffed,#e2f2e5c9);color:#59665d;font-size:12px;line-height:1.8}
+.policy-grid{display:grid;grid-template-columns:1fr;gap:11px;margin-top:12px}
+.policy-card{padding:17px!important;min-width:0}
+.policy-card .section-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.policy-card .num{display:inline-flex;align-items:center;justify-content:center;min-width:36px;height:29px;padding:0 8px;border-radius:10px;background:linear-gradient(145deg,#fff,#dcefe0);color:#176b49;font-size:10px;font-weight:1000}
+.policy-card .section-label{color:#72917a;font-size:9px;font-weight:900;letter-spacing:1.5px}
+.policy-card h2{font-size:16px!important;margin:0 0 9px!important;color:#111811}
+.policy-card p{font-size:12px!important;line-height:1.8!important;color:#59665d;margin:0}
+@media(min-width:560px){.policy-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.policy-card:last-child{grid-column:1/-1}}
+
+</style>
 </head>
 <body>
 
@@ -595,8 +608,8 @@ body{padding-top:0!important}
  <button class="drawer-item" data-page="about"><span>✦</span>About GPH</button>
  <button class="drawer-item" data-page="support"><span>✉</span>Support</button>
  <div class="drawer-label">INFORMATION</div>
- <button class="drawer-item" data-link="privacy.html"><span>◇</span>Privacy Policy</button>
- <button class="drawer-item" data-link="terms.html"><span>▣</span>Terms & Conditions</button>
+ <button class="drawer-item" data-page="privacy"><span>◇</span>Privacy Policy</button>
+ <button class="drawer-item" data-page="terms"><span>▣</span>Terms & Conditions</button>
  </div>
  <div class="drawer-foot">GPH provides general information and educational content. Always make informed and responsible decisions.</div>
 </aside>
@@ -695,7 +708,232 @@ body{padding-top:0!important}
   <p>Need help with the Mini App or bot? Contact the GPH support team.</p>
   <button class="back" id="support-link">Contact Support ↗</button>
  </section>
- <footer>GOLD PIPS HUNTER · GPH ECOSYSTEM<div class="line"></div></footer>
+
+<section class="glass page policy-page" id="page-privacy">
+  <div class="kicker">GPH / INFORMATION CENTER</div>
+  <h2>Privacy Policy</h2>
+  <p class="policy-intro">A clear overview of how information may be handled when you interact with Gold Pips Hunter and its Telegram services.</p>
+
+    <div class="market-disclaimer">
+      <strong>IMPORTANT INFORMATION</strong>
+      This policy should reflect the bot's actual data practices. The
+      descriptions below cover information that may be processed and should
+      be reviewed before publication.
+    </div>
+
+    <div class="policy-grid">
+      <section class="market-card policy-card">
+        <div class="section-top">
+          <span class="num">01</span>
+          <span class="section-label">DATA</span>
+        </div>
+        <h2>Information We May Process</h2>
+        <p>
+          When you interact with our Telegram bot, information may include
+          your Telegram user ID, public username, commands or messages sent
+          to the bot, and relevant group identifiers or details.
+        </p>
+      </section>
+
+      <section class="market-card policy-card">
+        <div class="section-top">
+          <span class="num">02</span>
+          <span class="section-label">PURPOSE</span>
+        </div>
+        <h2>How Information Is Used</h2>
+        <p>
+          Information may be used to operate bot features, respond to
+          commands, manage authorized promotional activity, maintain
+          security, prevent misuse, and improve service reliability.
+        </p>
+      </section>
+
+      <section class="market-card policy-card">
+        <div class="section-top">
+          <span class="num">03</span>
+          <span class="section-label">PROTECTION</span>
+        </div>
+        <h2>Storage &amp; Security</h2>
+        <p>
+          Information may be stored in application systems or service logs
+          where needed to provide and secure the service. Reasonable measures
+          are used to protect stored information, but no online system can
+          guarantee absolute security.
+        </p>
+      </section>
+
+      <section class="market-card policy-card">
+        <div class="section-top">
+          <span class="num">04</span>
+          <span class="section-label">SERVICES</span>
+        </div>
+        <h2>Third-Party Services</h2>
+        <p>
+          The bot operates through Telegram. Your use of Telegram is also
+          subject to Telegram's own privacy policy and terms. Hosting or
+          infrastructure providers may process technical data needed to
+          run the service.
+        </p>
+      </section>
+
+      <section class="market-card policy-card">
+        <div class="section-top">
+          <span class="num">05</span>
+          <span class="section-label">YOUR CHOICES</span>
+        </div>
+        <h2>Your Choices</h2>
+        <p>
+          You can stop interacting with the bot at any time. You may contact
+          the team to ask about information associated with your interaction
+          and request deletion where applicable and technically possible.
+        </p>
+      </section>
+
+      <section class="market-card policy-card">
+        <div class="section-top">
+          <span class="num">06</span>
+          <span class="section-label">UPDATES</span>
+        </div>
+        <h2>Policy Updates</h2>
+        <p>
+          This policy may be updated when bot features or data practices
+          change. The latest version will be published on this page.
+        </p>
+      </section>
+
+      <section class="glass-card section contact-card">
+        <div class="section-top">
+          <span class="num">07</span>
+          <span class="section-label">CONTACT</span>
+        </div>
+        <h2>Contact Admin</h2>
+        <p>
+          For privacy-related questions, contact the Gold Pips Hunter
+          admin through the official Telegram contact below.
+        </p>
+        <a class="contact-link"
+           href="https://t.me/Primee_Fx7"
+           target="_blank" rel="noopener">
+          Contact Admin <span>↗</span>
+        </a>
+      </section>
+    </div>
+
+</section>
+
+<section class="glass page policy-page" id="page-terms">
+  <div class="kicker">GPH / INFORMATION CENTER</div>
+  <h2>Terms &amp; Conditions</h2>
+  <p class="policy-intro">Please review these Terms & Conditions before using Gold Pips Hunter services.</p>
+
+    <div class="market-disclaimer">
+      <strong>IMPORTANT INFORMATION</strong>
+      These terms explain the general conditions for using Gold Pips Hunter
+      services. Please read them carefully before participating.
+    </div>
+
+    <div class="policy-grid">
+      <section class="market-card policy-card">
+        <div class="section-top">
+          <span class="num">01</span>
+          <span class="section-label">SERVICES</span>
+        </div>
+        <h2>About Gold Pips Hunter</h2>
+        <p>
+          Gold Pips Hunter (GPH) provides online community content and
+          informational material relating to gold, forex markets and
+          related topics through its website and associated platforms.
+        </p>
+      </section>
+
+      <section class="market-card policy-card">
+        <div class="section-top">
+          <span class="num">02</span>
+          <span class="section-label">EDUCATION</span>
+        </div>
+        <h2>Informational Content Only</h2>
+        <p>
+          Market commentary, charts, educational posts and other content
+          are provided for general informational and educational purposes.
+          They do not constitute personalized financial or investment advice.
+        </p>
+      </section>
+
+      <section class="market-card policy-card">
+        <div class="section-top">
+          <span class="num">03</span>
+          <span class="section-label">RISK</span>
+        </div>
+        <h2>Trading Risk</h2>
+        <p>
+          Forex and leveraged financial products involve substantial risk.
+          Losses are possible, and past performance does not guarantee
+          future results. Always assess risks independently before making
+          financial decisions.
+        </p>
+      </section>
+
+      <section class="market-card policy-card">
+        <div class="section-top">
+          <span class="num">04</span>
+          <span class="section-label">NO PROMISES</span>
+        </div>
+        <h2>No Profit Guarantees</h2>
+        <p>
+          GPH does not guarantee profits, trading accuracy, uninterrupted
+          availability or specific outcomes. Market information may be
+          delayed, incomplete or subject to change.
+        </p>
+      </section>
+
+      <section class="market-card policy-card">
+        <div class="section-top">
+          <span class="num">05</span>
+          <span class="section-label">CONDUCT</span>
+        </div>
+        <h2>Acceptable Use</h2>
+        <p>
+          Users must not misuse our services, impersonate administrators,
+          disrupt the community, share unlawful content or engage in
+          abusive or misleading activities. Respect other community members.
+        </p>
+      </section>
+
+      <section class="market-card policy-card">
+        <div class="section-top">
+          <span class="num">06</span>
+          <span class="section-label">POLICY</span>
+        </div>
+        <h2>Changes &amp; Third Parties</h2>
+        <p>
+          Services and these terms may be updated or discontinued when
+          necessary. Third-party platforms such as Telegram operate under
+          their own terms and policies.
+        </p>
+      </section>
+
+      <section class="glass-card section contact-card">
+        <div class="section-top">
+          <span class="num">07</span>
+          <span class="section-label">CONTACT</span>
+        </div>
+        <h2>Contact Admin</h2>
+        <p>
+          For questions about these Terms &amp; Conditions, contact the
+          Gold Pips Hunter admin through the official Telegram contact.
+          You can also review our Privacy Policy.
+        </p>
+        <a class="contact-link"
+           href="https://t.me/Primee_Fx7"
+           target="_blank" rel="noopener">
+          Contact Admin <span>↗</span>
+        </a>
+      </section>
+    </div>
+
+</section>
+
+<footer>GOLD PIPS HUNTER · GPH ECOSYSTEM<div class="line"></div></footer>
 </main>
 
 
@@ -750,11 +988,6 @@ function openDrawer(){
     return;
   }
   show(b.dataset.page);
- }));
- document.querySelectorAll('[data-link]').forEach(b=>b.addEventListener('click',()=>{
-  const page=b.dataset.link;
-  closeDrawer();
-  window.location.href=page;
  }));
  document.getElementById('support-link').addEventListener('click',()=>{
   const url='https://t.me/Primee_Fx7';
