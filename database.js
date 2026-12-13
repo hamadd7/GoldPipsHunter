@@ -65,6 +65,24 @@ async function initDatabase() {
         sent_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       );
 
+      CREATE TABLE IF NOT EXISTS gph_ad_payments (
+        id BIGSERIAL PRIMARY KEY,
+        advertiser_user_id BIGINT NOT NULL
+          REFERENCES gph_advertisers(telegram_user_id)
+          ON DELETE CASCADE,
+        campaign_id BIGINT REFERENCES gph_ad_campaigns(id)
+          ON DELETE SET NULL,
+        provider_payment_id TEXT UNIQUE,
+        amount NUMERIC(12, 2),
+        currency TEXT,
+        status TEXT NOT NULL DEFAULT 'pending'
+          CHECK (status IN ('pending', 'confirmed', 'failed', 'expired')),
+        invoice_url TEXT,
+        ipn_payload JSONB,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        confirmed_at TIMESTAMPTZ
+      );
+
       CREATE INDEX IF NOT EXISTS gph_campaign_status_idx
         ON gph_ad_campaigns(status);
 

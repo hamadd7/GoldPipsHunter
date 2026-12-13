@@ -13,12 +13,14 @@ if (!token || !ADMIN_ID || !ADMIN_KEY) {
 }
 
 const bot = new Telegraf(token);
+const registerAdvertising = require("./advertising");
+registerAdvertising(bot);
 const FILE = "./promo-data.json";
 
-const CHANNEL = "https://t.me/GoldPips_Hunter01";
+const CHANNEL = "https://t.me/GoldPipsHunter009";
 const PRIVACY = "https://hamadd7.github.io/GoldPipsHunter/privacy.html";
 const TERMS = "https://hamadd7.github.io/GoldPipsHunter/terms.html";
-const SUPPORT = "https://t.me/Primee_Fx7";
+const SUPPORT = "https://t.me/Hamadd_Fx";
 
 const WEB_APP_URL =
   (process.env.WEB_APP_URL || "https://goldpipshunter.ethiodeploy.app")
@@ -147,14 +149,16 @@ function mainKeyboard() {
       Markup.button.callback("📚 HELP", "PAGE:HELP")
     ],
     [
+      Markup.button.url(
+        "💎 BUY PREMIUM",
+        "https://t.me/Hamadd_Fx?text=Hey%20%F0%9F%91%8B%20I%20Want%20To%20Buy%20Gold%20Pips%20Hunter%20Bot%20Premium"
+      )
+    ],
+    [
       Markup.button.url("📡 OFFICIAL CHANNEL", CHANNEL)
     ],
     [
-      Markup.button.callback("🛡️ PRIVACY", "PAGE:PRIVACY"),
-      Markup.button.callback("📜 TERMS", "PAGE:TERMS")
-    ],
-    [
-      Markup.button.url("💬 SUPPORT", SUPPORT)
+      Markup.button.url("💬 CONTACT", SUPPORT)
     ]
   ]);
 }
@@ -280,8 +284,6 @@ bot.start(ctx => showHome(ctx));
 bot.command("hello", ctx => showHome(ctx));
 bot.command("about", ctx => showPageAsMessage(ctx, "ABOUT"));
 bot.command("help", ctx => showPageAsMessage(ctx, "HELP"));
-bot.command("privacy", ctx => showPageAsMessage(ctx, "PRIVACY"));
-bot.command("terms", ctx => showPageAsMessage(ctx, "TERMS"));
 
 bot.command("support", ctx => ctx.reply(
   "💬 <b>GPH SUPPORT</b>\n\nNeed assistance? Contact our support team.",
@@ -586,9 +588,8 @@ initDatabase().then(() => bot.launch()).then(async () => {
     { command: "start", description: "Open GPH main menu" },
     { command: "help", description: "Open help center" },
     { command: "about", description: "About GOLD PIPS HUNTER" },
-    { command: "privacy", description: "Privacy policy" },
-    { command: "terms", description: "Terms of use" },
-    { command: "support", description: "Contact support" }
+    { command: "support", description: "Contact support" },
+    { command: "advertising", description: "Open advertising menu" }
   ];
 
   const adminCommands = [
