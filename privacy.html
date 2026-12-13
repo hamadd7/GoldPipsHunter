@@ -713,6 +713,340 @@ header.glass.wrap #menu-open{
 }
 
 </style>
+<style>
+
+
+/* GPH NORMAL FLOW HEADER — FINAL */
+body { padding-top:0!important; }
+
+header.glass.wrap {
+  display:flex!important;
+  position:relative!important;
+  top:auto!important;
+  left:auto!important;
+  right:auto!important;
+  bottom:auto!important;
+  inset:auto!important;
+  transform:none!important;
+  width:min(760px,calc(100% - 24px))!important;
+  max-width:760px!important;
+  margin:12px auto 0!important;
+  z-index:20!important;
+  visibility:visible!important;
+  opacity:1!important;
+}
+
+header.glass.wrap #menu-open {
+  position:static!important;
+  inset:auto!important;
+  transform:none!important;
+}
+/* GPH DEFINITIVE FIX */
+html body { overflow-x:hidden!important; }
+
+
+
+
+
+
+/* PRIVACY DRAWER — EXACT MARKETS COLORS */
+a.drawer-link,
+a.drawer-link:link,
+a.drawer-link:visited {
+  position:relative!important;
+  min-height:48px!important;
+  width:100%!important;
+  display:flex!important;
+  align-items:center!important;
+  gap:13px!important;
+  padding:9px 12px!important;
+  margin:4px 0!important;
+  box-sizing:border-box!important;
+  border:1px solid transparent!important;
+  border-radius:13px!important;
+  background:transparent!important;
+  color:#d5e9dd!important;
+  font-size:13px!important;
+  font-weight:650!important;
+  text-decoration:none!important;
+  box-shadow:none!important;
+}
+
+a.drawer-link span:first-child {
+  width:30px!important;
+  height:30px!important;
+  flex:0 0 30px!important;
+  display:grid!important;
+  place-items:center!important;
+  border-radius:9px!important;
+  background:#ffffff12!important;
+  color:#9be8bd!important;
+  font-size:16px!important;
+}
+
+a.drawer-link.active,
+a.drawer-link:active {
+  color:#fff!important;
+  background:linear-gradient(100deg,#176b49,#105239)!important;
+  border-color:#53b88755!important;
+  box-shadow:inset 3px 0 #83e3b0!important;
+}
+</style>
+
+<style>
+/* GPH FINAL MATCHED MARKETS DRAWER + HEADER SPACING */
+
+/* Header normal flow + extra gap before Market content */
+body { padding-top:0!important; }
+header.glass.wrap {
+  display:flex!important;
+  position:relative!important;
+  top:auto!important;left:auto!important;right:auto!important;
+  bottom:auto!important;inset:auto!important;
+  transform:none!important;
+  width:min(760px,calc(100% - 24px))!important;
+  max-width:760px!important;
+  margin:12px auto 0!important;
+  z-index:20!important;
+}
+header.glass.wrap #menu-open {
+  position:static!important;
+  inset:auto!important;
+  transform:none!important;
+}
+main.wrap {
+  margin:0 auto!important;
+  padding:28px 0 25px!important;
+}
+
+/* Complete Markets drawer panel */
+#drawer.drawer {
+  position:fixed!important;
+  inset:0 auto 0 0!important;
+  width:min(320px,86vw)!important;
+  height:100vh!important;
+  height:100dvh!important;
+  max-height:100dvh!important;
+  padding:0!important;
+  overflow:hidden!important;
+  display:block!important;
+  box-sizing:border-box!important;
+  border:1px solid #287653!important;
+  border-left:0!important;
+  border-radius:0 23px 23px 0!important;
+  background:linear-gradient(155deg,#073d2c,#052f23 65%,#03251b)!important;
+  box-shadow:18px 0 55px #001b13a8!important;
+  z-index:10002!important;
+}
+#drawer .drawer-top {
+  position:absolute!important;
+  top:0!important;left:0!important;right:0!important;
+  height:106px!important;min-height:106px!important;
+  display:flex!important;align-items:center!important;
+  justify-content:space-between!important;
+  box-sizing:border-box!important;
+  padding:max(14px,env(safe-area-inset-top)) 16px 12px!important;
+  margin:0!important;
+  background:linear-gradient(120deg,#0b5038,#073725)!important;
+  border-bottom:1px solid #ffffff20!important;
+  z-index:3!important;
+}
+#drawer .drawer-brand {
+  display:flex!important;align-items:center!important;gap:12px!important;
+}
+#drawer .drawer-brand img {
+  display:block!important;
+  width:53px!important;height:53px!important;min-width:53px!important;
+  object-fit:cover!important;border-radius:15px!important;padding:2px!important;
+  background:#f2fff7!important;border:1px solid #8ce0b3!important;
+}
+#drawer .drawer-brand b {
+  color:#f1fff7!important;font-size:12px!important;letter-spacing:.4px!important;
+}
+#drawer .drawer-brand small {
+  display:block!important;color:#8fe0b5!important;
+  font-size:9px!important;letter-spacing:1.5px!important;margin-top:5px!important;
+}
+#drawer .drawer-close {
+  width:36px!important;height:36px!important;
+  border:1px solid #ffffff25!important;border-radius:50%!important;
+  background:#ffffff12!important;color:#eafff2!important;font-size:22px!important;
+}
+#drawer .drawer-scroll {
+  position:absolute!important;
+  top:106px!important;bottom:104px!important;
+  left:0!important;right:0!important;width:100%!important;
+  min-height:0!important;height:auto!important;
+  overflow-x:hidden!important;overflow-y:auto!important;
+  box-sizing:border-box!important;
+  padding:15px 13px 20px!important;
+  -webkit-overflow-scrolling:touch!important;
+  overscroll-behavior:contain!important;
+  scrollbar-width:thin!important;
+  scrollbar-color:#4c9a73 transparent!important;
+  touch-action:pan-y!important;
+  background:transparent!important;
+}
+#drawer .drawer-label {
+  margin:13px 10px 8px!important;
+  color:#83b99b!important;font-size:9px!important;
+  font-weight:800!important;letter-spacing:1.8px!important;
+}
+#drawer a.drawer-link,
+#drawer a.drawer-link:link,
+#drawer a.drawer-link:visited {
+  position:relative!important;
+  min-height:48px!important;width:100%!important;
+  display:flex!important;align-items:center!important;
+  gap:13px!important;padding:9px 12px!important;
+  margin:4px 0!important;box-sizing:border-box!important;
+  border:1px solid transparent!important;border-radius:13px!important;
+  background:transparent!important;color:#d5e9dd!important;
+  font-size:13px!important;font-weight:650!important;
+  text-decoration:none!important;box-shadow:none!important;
+}
+#drawer a.drawer-link span:first-child {
+  width:30px!important;height:30px!important;flex:0 0 30px!important;
+  display:grid!important;place-items:center!important;
+  border-radius:9px!important;background:#ffffff12!important;
+  color:#9be8bd!important;font-size:16px!important;
+}
+#drawer a.drawer-link.active,
+#drawer a.drawer-link:active {
+  color:#fff!important;
+  background:linear-gradient(100deg,#176b49,#105239)!important;
+  border-color:#53b88755!important;
+  box-shadow:inset 3px 0 #83e3b0!important;
+}
+#drawer .drawer-foot {
+  position:absolute!important;
+  left:0!important;right:0!important;bottom:0!important;
+  min-height:80px!important;margin:0!important;
+  box-sizing:border-box!important;
+  padding:12px 16px max(13px,env(safe-area-inset-bottom))!important;
+  background:#03271d!important;
+  border-top:1px solid #ffffff20!important;
+  border-radius:0 0 22px 0!important;
+  box-shadow:none!important;color:#a9cbb7!important;
+  font-size:10px!important;line-height:1.55!important;z-index:3!important;
+}
+#drawer-overlay {
+  position:fixed!important;inset:0!important;z-index:10001!important;
+}
+#drawer:not(.open) { transform:translateX(-105%)!important; }
+#drawer.open { transform:translateX(0)!important; }
+#drawer-overlay:not(.open) { visibility:hidden!important;opacity:0!important; }
+#drawer-overlay.open { visibility:visible!important;opacity:1!important; }
+</style>
+
+
+<style id="gph-privacy-3d">
+/* GPH PRIVACY LIGHTWEIGHT 3D CARDS */
+
+body{
+  background:
+    radial-gradient(ellipse at 8% 5%,#a6d9b955,transparent 40%),
+    linear-gradient(145deg,#f8fcf7,#e6f2e8 55%,#dcecdf)!important;
+  background-attachment:fixed!important;
+}
+
+#privacy-content{
+  border:1px solid #ffffff!important;
+  border-radius:23px!important;
+  box-shadow:0 12px 30px #176b4918,
+             inset 0 1px 0 #ffffff!important;
+  padding:20px!important;
+}
+
+#privacy-content .kicker{
+  color:#16804c!important;
+  font-weight:900!important;
+  letter-spacing:1.8px!important;
+}
+
+#privacy-content > h2{
+  color:#103e29!important;
+  text-shadow:0 2px 0 #ffffff!important;
+}
+
+#privacy-content .policy-intro{
+  color:#526c5b!important;
+  line-height:1.75!important;
+}
+
+#privacy-content .policy-grid{
+  display:grid!important;
+  grid-template-columns:1fr!important;
+  gap:15px!important;
+  margin:20px 0!important;
+}
+
+#privacy-content .policy-card{
+  position:relative!important;
+  overflow:hidden!important;
+  padding:20px!important;
+  min-height:0!important;
+  border:1px solid #ffffff!important;
+  border-radius:20px!important;
+  background:linear-gradient(145deg,#fffffff0,#e2f2e5c9)!important;
+  box-shadow:0 8px 22px #245b5710,inset 0 1px 0 white!important;
+  transform:none!important;
+}
+#privacy-content .policy-card::before{display:none!important;content:none!important}
+#privacy-content .policy-card:active{transform:none!important;box-shadow:0 8px 22px #245b5710!important}
+#privacy-content .policy-card .num{
+  background:linear-gradient(145deg,#fff,#dcefe0)!important;
+  color:#087a45!important;
+  border:1px solid #317f4a2b!important;
+  box-shadow:none!important;
+}
+#privacy-content .policy-card .section-label{
+  color:#087a45!important;
+  font-weight:950!important;
+  letter-spacing:1.5px!important;
+}
+#privacy-content .policy-card h2{
+  color:#10251a!important;
+  font-size:17px!important;
+  line-height:1.4!important;
+  margin:13px 0 9px!important;
+}
+#privacy-content .policy-card p{
+  color:#40594a!important;
+  font-size:12px!important;
+  line-height:1.85!important;
+}
+#privacy-content .policy-intro{
+  color:#315b40!important;
+  border-color:#a5dfb8!important;
+  background:linear-gradient(135deg,#f5fff7,#d9f4e1)!important;
+  box-shadow:0 8px 20px #087a4518!important;
+}
+#privacy-content a{
+  color:#087a45!important;
+  font-weight:900!important;
+  text-decoration:none!important;
+}
+#privacy-content .market-disclaimer{
+  border:1px solid #8ed5a5!important;
+  border-left:5px solid #087a45!important;
+  border-radius:17px!important;
+  background:linear-gradient(135deg,#d8f5e1,#f4fff6)!important;
+  color:#28563b!important;
+  box-shadow:0 7px 19px #087a4520!important;
+  padding:16px!important;
+}
+@media(min-width:650px){
+  #privacy-content .policy-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  }
+}
+@media(max-width:380px){
+  #privacy-content{padding:14px!important}
+  #privacy-content .policy-card{padding:16px!important}
+}
+</style>
+
 </head>
 <body>
 
@@ -738,14 +1072,14 @@ header.glass.wrap #menu-open{
  </div>
  <div class="drawer-scroll">
   <div class="drawer-label">MAIN MENU</div>
-  <a class="drawer-link" href="miniapp.html"><span>◈</span>Market Info</a>
+  <a class="drawer-link" href="miniapp.html"><span>◈</span>Markets</a>
   <a class="drawer-link" href="premium.html"><span>◇</span>Premium</a>
-  <a class="drawer-link" href="miniapp.html"><span>✦</span>About GPH</a>
-  <a class="drawer-link" href="https://t.me/Primee_Fx7"><span>✉</span>Support</a>
+  <a class="drawer-link" href="about.html"><span>✦</span>About GPH</a>
+  <a class="drawer-link" href="https://t.me/Hamadd_Fx" target="_blank" rel="noopener noreferrer"><span>✉</span>Support</a>
   <div class="drawer-label">INFORMATION</div>
   <a class="drawer-link active" href="privacy.html"><span>◇</span>Privacy Policy</a>
   <a class="drawer-link" href="terms.html"><span>▣</span>Terms &amp; Conditions</a>
- </div>
+</div>
  <div class="drawer-foot">GPH provides general information and educational content. Always make informed and responsible decisions.</div>
 </aside>
 
@@ -807,7 +1141,6 @@ header.glass.wrap #menu-open{
       <p>This policy may be updated when GPH features or data practices change. The latest version will be published on this page. Please review it periodically.</p>
     </section>
   </div>
-  <p class="policy-intro">Gold Pips Hunter · Privacy Policy · Last updated: 13 December 2026</p>
 </section>
 </main>
 

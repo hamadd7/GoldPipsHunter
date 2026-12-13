@@ -817,15 +817,15 @@ main.premium-content .premium-card {
   <button class="drawer-close" id="menu-close" aria-label="Close menu">×</button>
  </div>
  <div class="drawer-scroll">
- <div class="drawer-label">MAIN MENU</div>
- <button class="drawer-item" data-page="market"><span>◈</span>Market Info</button>
- <button class="drawer-item active" data-page="premium"><span>◇</span>Premium</button>
- <button class="drawer-item" data-page="about"><span>✦</span>About GPH</button>
- <button class="drawer-item" data-page="support"><span>✉</span>Support</button>
- <div class="drawer-label">INFORMATION</div>
- <button class="drawer-item" data-link="https://hamadd7.github.io/GoldPipsHunter/privacy.html"><span>◇</span>Privacy Policy</button>
- <button class="drawer-item" data-link="https://hamadd7.github.io/GoldPipsHunter/terms.html"><span>▣</span>Terms & Conditions</button>
- </div>
+  <div class="drawer-label">MAIN MENU</div>
+  <a class="drawer-item" href="miniapp.html"><span>◈</span>Markets</a>
+  <a class="drawer-item active" href="premium.html"><span>◇</span>Premium</a>
+  <a class="drawer-item" href="about.html"><span>✦</span>About GPH</a>
+  <a class="drawer-item" href="https://t.me/Hamadd_Fx" target="_blank" rel="noopener noreferrer"><span>✉</span>Support</a>
+  <div class="drawer-label">INFORMATION</div>
+  <a class="drawer-item" href="privacy.html"><span>◇</span>Privacy Policy</a>
+  <a class="drawer-item" href="terms.html"><span>▣</span>Terms &amp; Conditions</a>
+</div>
  <div class="drawer-foot">GPH provides general information and educational content. Always make informed and responsible decisions.</div>
 </aside>
 <main class="glass wrap premium-content">
@@ -897,3 +897,13 @@ main.premium-content .premium-card {
 </script>
 </body>
 </html>
+
+<style id="gph-drawer-no-underline">
+.drawer .drawer-item,
+.drawer .drawer-item:link,
+.drawer .drawer-item:visited,
+.drawer .drawer-item:hover,
+.drawer .drawer-item:active{
+  text-decoration:none!important;
+}
+</style>
