@@ -628,18 +628,6 @@ body{padding-top:105px!important}
 /* Privacy and Terms use the shared Markets header and drawer. */
 
 </style>
-<style>
-html,body{min-height:100%;height:auto!important;overflow-x:hidden!important}
-body{padding:16px!important;margin:0!important}
-header.glass.wrap,.drawer,.drawer-overlay{display:none!important}
-main.wrap{margin:0!important;padding:0!important}
-.page,.page.active{display:block!important;position:static!important;
-visibility:visible!important;opacity:1!important;transform:none!important;
-width:100%!important;max-width:760px!important;margin:16px auto!important;
-padding:20px!important;}
-.policy-back{display:block;max-width:760px;margin:0 auto 16px;
-color:#9fffd0;text-decoration:none;font-weight:700;padding:10px 0}
-</style>
 
 <style>
 html,body{min-height:100%;height:auto!important;overflow-x:hidden!important}
@@ -656,6 +644,74 @@ header .brand b{white-space:nowrap!important}
 main.wrap{margin:0 auto!important;padding:18px 0 25px!important;max-width:760px!important}
 #privacy-content{display:block!important;position:relative!important;visibility:visible!important;opacity:1!important;transform:none!important;width:100%!important;max-width:760px!important;margin:0 auto!important;padding:20px!important}
 .policy-card a{color:#176b49;font-weight:800}
+
+/* PRIVACY DRAWER LINKS — MATCH MARKETS DRAWER */
+.drawer-link{
+ min-height:48px!important;width:100%!important;
+ display:flex!important;align-items:center!important;
+ gap:13px!important;padding:9px 12px!important;
+ margin:4px 0!important;border:1px solid transparent!important;
+ border-radius:13px!important;background:transparent!important;
+ color:#d5e9dd!important;font-size:13px!important;
+ font-weight:650!important;text-decoration:none!important;
+ box-sizing:border-box!important;
+}
+.drawer-link span:first-child{
+ width:30px!important;height:30px!important;flex:0 0 30px!important;
+ display:grid!important;place-items:center!important;
+ border-radius:9px!important;background:#ffffff12!important;
+ color:#9be8bd!important;font-size:16px!important;
+}
+.drawer-link.active{
+ color:#fff!important;
+ background:linear-gradient(100deg,#176b49,#105239)!important;
+ border-color:#53b88755!important;
+ box-shadow:inset 3px 0 #83e3b0!important;
+}
+
+</style>
+<style>
+
+/* GPH FINAL FIXED HEADER */
+body{padding-top:94px!important}
+header.glass.wrap{
+ display:flex!important;
+ position:fixed!important;
+ top:max(9px,env(safe-area-inset-top))!important;
+ left:50%!important;right:auto!important;
+ transform:translateX(-50%)!important;
+ width:min(760px,calc(100% - 24px))!important;
+ max-width:760px!important;
+ margin:0!important;
+ z-index:10000!important;
+}
+header.glass.wrap #menu-open{
+ position:relative!important;
+ inset:auto!important;
+ transform:none!important;
+}
+
+/* MATCH MARKETS DRAWER LINKS */
+.drawer-link{
+ min-height:48px!important;width:100%!important;
+ display:flex!important;align-items:center!important;gap:13px!important;
+ padding:9px 12px!important;margin:4px 0!important;
+ border:1px solid transparent!important;border-radius:13px!important;
+ background:transparent!important;color:#d5e9dd!important;
+ font-size:13px!important;font-weight:650!important;
+ text-decoration:none!important;box-sizing:border-box!important;
+}
+.drawer-link span:first-child{
+ width:30px!important;height:30px!important;flex:0 0 30px!important;
+ display:grid!important;place-items:center!important;
+ border-radius:9px!important;background:#ffffff12!important;
+ color:#9be8bd!important;font-size:16px!important;
+}
+.drawer-link.active{
+ color:#fff!important;background:linear-gradient(100deg,#176b49,#105239)!important;
+ border-color:#53b88755!important;box-shadow:inset 3px 0 #83e3b0!important;
+}
+
 </style>
 </head>
 <body>

@@ -632,15 +632,44 @@ body{padding-top:105px!important}
 
 
 /* GPH NORMAL SCROLLING HEADER */
+
+/* FINAL NORMAL-FLOW HEADER */
 body{padding-top:0!important}
 header.glass.wrap{
-  position:relative!important;
-  top:auto!important;left:auto!important;right:auto!important;
-  transform:none!important;
-  width:min(760px,calc(100% - 28px))!important;
-  max-width:760px!important;
-  margin:13px auto 0!important;
-  z-index:20!important;
+ position:relative!important;
+ position:relative!important;
+ top:auto!important;left:auto!important;right:auto!important;
+ inset:auto!important;transform:none!important;
+ width:min(760px,calc(100% - 28px))!important;
+ max-width:760px!important;
+ margin:13px auto 0!important;
+ z-index:20!important;
+}
+header.glass.wrap #menu-open{
+ position:static!important;inset:auto!important;
+ transform:none!important;
+}
+
+</style>
+<style>
+
+/* GPH FINAL FIXED HEADER */
+body{padding-top:94px!important}
+header.glass.wrap{
+ display:flex!important;
+ position:fixed!important;
+ top:max(9px,env(safe-area-inset-top))!important;
+ left:50%!important;right:auto!important;
+ transform:translateX(-50%)!important;
+ width:min(760px,calc(100% - 24px))!important;
+ max-width:760px!important;
+ margin:0!important;
+ z-index:10000!important;
+}
+header.glass.wrap #menu-open{
+ position:relative!important;
+ inset:auto!important;
+ transform:none!important;
 }
 
 </style>
@@ -1248,30 +1277,53 @@ function renderMarket(data){
   lastPrices=data||{};
 }
 
+
+let marketRequestInFlight=false;
+
 async function loadMarkets(){
-  if(refreshIcon) refreshIcon.classList.add('busy');
-  try{
-   const url=new URL(quoteUrl);
-   marketSymbols.forEach(([symbol])=>url.searchParams.append('symbols',symbol));
-   const response=await fetch(url.toString(),{method:'GET',cache:'no-store'});
-   if(!response.ok)throw new Error('Market feed HTTP '+response.status);
-   const data=await response.json();
-   renderMarket(data);
-   if(marketStatus) marketStatus.innerHTML='<span class="status-dot"></span><span>Quotes updated</span>';
-   if(marketUpdated) marketUpdated.textContent='Last update: '+new Date().toLocaleTimeString();
-  }catch(error){
-   if(marketStatus) marketStatus.innerHTML='<span class="status-dot" style="background:#c13c38"></span><span>Market feed temporarily unavailable</span>';
-   if(marketUpdated) marketUpdated.textContent='Could not refresh quotes. Try again shortly.';
-   if(!lastPrices||!Object.keys(lastPrices).length){
-    if(marketGrid) marketGrid.innerHTML='<div class="market-loading">Unable to load market quotes. Tap refresh to retry.</div>';
-   }
-  }finally{
-   if(refreshIcon) refreshIcon.classList.remove('busy');
+ if(marketRequestInFlight)return;
+ marketRequestInFlight=true;
+
+ if(refreshIcon)refreshIcon.classList.add('busy');
+
+ const controller=new AbortController();
+ const timeoutId=setTimeout(()=>controller.abort(),12000);
+
+ try{
+  const url=new URL(quoteUrl);
+  marketSymbols.forEach(([symbol])=>url.searchParams.append('symbols',symbol));
+
+  const response=await fetch(url.toString(),{
+   method:'GET',
+   cache:'no-store',
+   signal:controller.signal
+  });
+
+  if(!response.ok)throw new Error('Market feed HTTP '+response.status);
+
+  const data=await response.json();
+  renderMarket(data);
+
+  if(marketStatus)marketStatus.innerHTML='<span class="status-dot"></span><span>Quotes updated</span>';
+  if(marketUpdated)marketUpdated.textContent='Last update: '+new Date().toLocaleTimeString();
+
+ }catch(error){
+  if(marketStatus)marketStatus.innerHTML='<span class="status-dot" style="background:#c13c38"></span><span>Market feed temporarily unavailable</span>';
+  if(marketUpdated)marketUpdated.textContent='Could not refresh quotes. Try again shortly.';
+
+  if(!lastPrices||!Object.keys(lastPrices).length){
+   if(marketGrid)marketGrid.innerHTML='<div class="market-loading">Unable to load market quotes. Tap refresh to retry.</div>';
   }
+ }finally{
+  clearTimeout(timeoutId);
+  marketRequestInFlight=false;
+  if(refreshIcon)refreshIcon.classList.remove('busy');
  }
- if(refreshIcon) refreshIcon.addEventListener('click',loadMarkets);
- loadMarkets();
- setInterval(loadMarkets,15000);
+}
+
+if(refreshIcon)refreshIcon.addEventListener('click',loadMarkets);
+loadMarkets();
+setInterval(loadMarkets,30000);
 
  if(tg&&tg.BackButton){
   tg.BackButton.show();
