@@ -1,5 +1,6 @@
 const { Telegraf, Markup } = require("telegraf");
 const fs = require("fs");
+const http = require("http");
 
 const token = process.env.BOT_TOKEN;
 const ADMIN_ID = String(process.env.ADMIN_ID || "");
@@ -17,6 +18,83 @@ const CHANNEL = "https://t.me/GoldPips_Hunter01";
 const PRIVACY = "https://hamadd7.github.io/GoldPipsHunter/privacy.html";
 const TERMS = "https://hamadd7.github.io/GoldPipsHunter/terms.html";
 const SUPPORT = "https://t.me/Primee_Fx7";
+
+const WEB_APP_URL =
+  (process.env.WEB_APP_URL || "https://goldpipshunter.ethiodeploy.app")
+    .replace(/\/+$/, "") + "/miniapp.html";
+
+const publicFiles = {
+  "/miniapp.html": "miniapp.html",
+  "/premium.html": "premium.html",
+  "/privacy.html": "privacy.html",
+  "/terms.html": "terms.html",
+  "/assets/gph-logo.webp": "assets/gph-logo.webp"
+};
+
+const mimeTypes = {
+  ".html": "text/html; charset=utf-8",
+  ".webp": "image/webp"
+};
+
+const webServer = http.createServer((req, res) => {
+  if (req.method !== "GET" && req.method !== "HEAD") {
+    res.writeHead(405);
+    return res.end("Method Not Allowed");
+  }
+
+  let pathname;
+  try {
+    pathname = new URL(req.url, "http://localhost").pathname;
+  } catch {
+    res.writeHead(400);
+    return res.end("Bad Request");
+  }
+
+  if (pathname === "/") {
+    res.writeHead(302, { Location: "/miniapp.html" });
+    return res.end();
+  }
+
+  if (pathname === "/health") {
+    res.writeHead(200, { "Content-Type": "text/plain" });
+    return res.end("ok");
+  }
+
+  const file = publicFiles[pathname];
+
+  if (!file) {
+    res.writeHead(404);
+    return res.end("Not Found");
+  }
+
+  const extension = file.slice(file.lastIndexOf("."));
+  res.writeHead(200, {
+    "Content-Type": mimeTypes[extension] || "application/octet-stream",
+    "Cache-Control": "no-store",
+    "X-Content-Type-Options": "nosniff"
+  });
+
+  if (req.method === "HEAD") return res.end();
+
+  const stream = fs.createReadStream(__dirname + "/" + file);
+  stream.on("error", () => {
+    if (!res.headersSent) res.writeHead(500);
+    res.end("Server Error");
+  });
+  stream.pipe(res);
+});
+
+const httpPort = Number(process.env.PORT || 3000);
+
+webServer.on("error", err => {
+  console.error("HTTP server error:", err);
+  process.exit(1);
+});
+
+webServer.listen(httpPort, "0.0.0.0", () => {
+  console.log("Mini App HTTP server listening on port", httpPort);
+});
+
 
 function load() {
   try {
@@ -517,6 +595,19 @@ bot.launch().then(async () => {
     { command: "promostop", description: "Stop scheduled promotions" },
     { command: "stats", description: "View campaign statistics" }
   ]);
+
+  try {
+    await bot.telegram.setChatMenuButton({
+      menu_button: {
+        type: "web_app",
+        text: "Open App",
+        web_app: { url: WEB_APP_URL }
+      }
+    });
+    console.log("Telegram Mini App Menu Button configured.");
+  } catch (err) {
+    console.error("Menu Button setup failed:", err.message);
+  }
 
   if (data.active && Date.now() >= data.nextRun) {
     sendPromotions();
