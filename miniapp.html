@@ -575,6 +575,54 @@ body{padding-top:0!important}
 .policy-card p{font-size:12px!important;line-height:1.8!important;color:#59665d;margin:0}
 @media(min-width:560px){.policy-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.policy-card:last-child{grid-column:1/-1}}
 
+
+/* GPH SHARED HEADER + DRAWER — PRIVACY AND TERMS FIX */
+header.glass.wrap{
+  display:flex!important;
+  position:fixed!important;
+  top:max(9px,env(safe-area-inset-top))!important;
+  left:50%!important;
+  right:auto!important;
+  transform:translateX(-50%)!important;
+  width:min(760px,calc(100% - 24px))!important;
+  margin:0!important;
+  z-index:10000!important;
+  visibility:visible!important;
+  opacity:1!important;
+  pointer-events:auto!important;
+}
+header.glass.wrap #menu-open{
+  display:flex!important;
+  visibility:visible!important;
+  opacity:1!important;
+  pointer-events:auto!important;
+}
+#drawer{
+  position:fixed!important;
+  inset:0 auto 0 0!important;
+  height:100vh!important;
+  height:100dvh!important;
+  max-height:100dvh!important;
+  z-index:10002!important;
+  visibility:visible!important;
+}
+#drawer:not(.open){transform:translateX(-105%)!important}
+#drawer.open{transform:translateX(0)!important}
+#drawer-overlay{
+  position:fixed!important;
+  inset:0!important;
+  z-index:10001!important;
+}
+#drawer-overlay:not(.open){visibility:hidden!important;opacity:0!important}
+#drawer-overlay.open{visibility:visible!important;opacity:1!important}
+#page-privacy,#page-terms{
+  position:relative!important;
+  width:100%!important;
+  margin-top:0!important;
+  padding-top:18px!important;
+}
+body{padding-top:105px!important}
+
 </style>
 </head>
 <body>
