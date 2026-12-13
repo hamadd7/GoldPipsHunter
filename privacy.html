@@ -640,19 +640,59 @@ padding:20px!important;}
 .policy-back{display:block;max-width:760px;margin:0 auto 16px;
 color:#9fffd0;text-decoration:none;font-weight:700;padding:10px 0}
 </style>
+
 <style>
 html,body{min-height:100%;height:auto!important;overflow-x:hidden!important}
-body{padding:16px!important;margin:0!important}
-header.glass.wrap,.drawer,.drawer-overlay{display:none!important}
-main.wrap{margin:0 auto!important;padding:0!important;max-width:760px!important}
-#privacy-content{display:block!important;position:static!important;visibility:visible!important;opacity:1!important;transform:none!important;width:100%!important;max-width:760px!important;margin:16px auto!important;padding:20px!important}
-.policy-back{display:block;max-width:760px;margin:0 auto 16px;color:#176b49;text-decoration:none;font-weight:900;padding:10px 0}
+body{padding:0!important;margin:0!important}
+header.glass.wrap{
+ display:flex!important;position:relative!important;
+ top:auto!important;left:auto!important;right:auto!important;
+ transform:none!important;width:min(760px,calc(100% - 28px))!important;
+ max-width:760px!important;margin:13px auto 0!important;
+ z-index:20!important;
+}
+header .brand{flex:1 1 auto!important;min-width:0!important}
+header .brand b{white-space:nowrap!important}
+main.wrap{margin:0 auto!important;padding:18px 0 25px!important;max-width:760px!important}
+#privacy-content{display:block!important;position:relative!important;visibility:visible!important;opacity:1!important;transform:none!important;width:100%!important;max-width:760px!important;margin:0 auto!important;padding:20px!important}
 .policy-card a{color:#176b49;font-weight:800}
 </style>
 </head>
 <body>
 
-<a class="policy-back" href="miniapp.html">← Back to Markets</a>
+<header class="glass wrap">
+ <button class="menu-btn" id="menu-open" aria-label="Open menu">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+ </button>
+ <div class="brand">
+  <div class="logo"><img src="assets/gph-logo.webp" alt="GPH Logo"></div>
+  <div><b>𝗚𝗢𝗟𝗗 𝗣𝗜𝗣𝗦 𝗛𝗨𝗡𝗧𝗘𝗥</b><small>GOLD · MARKETS · COMMUNITY</small></div>
+ </div>
+ <div class="header-side"><span class="live-pill"><i></i>Live</span></div>
+</header>
+
+<div class="drawer-overlay" id="drawer-overlay"></div>
+<aside class="drawer" id="drawer" aria-label="Main navigation">
+ <div class="drawer-top">
+  <div class="drawer-brand">
+   <img src="assets/gph-logo.webp" alt="GPH Logo">
+   <div><b>GOLD PIPS HUNTER</b><small>GPH ECOSYSTEM</small></div>
+  </div>
+  <button class="drawer-close" id="menu-close" aria-label="Close menu">×</button>
+ </div>
+ <div class="drawer-scroll">
+  <div class="drawer-label">MAIN MENU</div>
+  <a class="drawer-link" href="miniapp.html"><span>◈</span>Market Info</a>
+  <a class="drawer-link" href="premium.html"><span>◇</span>Premium</a>
+  <a class="drawer-link" href="miniapp.html"><span>✦</span>About GPH</a>
+  <a class="drawer-link" href="https://t.me/Primee_Fx7"><span>✉</span>Support</a>
+  <div class="drawer-label">INFORMATION</div>
+  <a class="drawer-link active" href="privacy.html"><span>◇</span>Privacy Policy</a>
+  <a class="drawer-link" href="terms.html"><span>▣</span>Terms &amp; Conditions</a>
+ </div>
+ <div class="drawer-foot">GPH provides general information and educational content. Always make informed and responsible decisions.</div>
+</aside>
+
 <main class="wrap">
 <section class="glass page policy-page active" id="privacy-content">
   <div class="kicker">GPH / INFORMATION CENTER</div>
@@ -670,49 +710,41 @@ main.wrap{margin:0 auto!important;padding:0!important;max-width:760px!important}
       <h2>Information We Process</h2>
       <p>When you interact with the bot, Telegram may provide your Telegram user ID, public username, first name, chat ID, chat type, messages and commands. The bot processes information needed to respond to commands, verify admin permissions and operate its features.</p>
     </section>
-
     <section class="market-card policy-card">
       <div class="section-top"><span class="num">02</span><span class="section-label">STORAGE</span></div>
       <h2>Information We Store</h2>
       <p>When a group administrator registers a group using /joinpromo, GPH stores that group's chat ID, title and type in its promo-data.json data file. Channel registrations store the channel ID, title and type. These records support the promotional messaging feature.</p>
     </section>
-
     <section class="market-card policy-card">
       <div class="section-top"><span class="num">03</span><span class="section-label">ADMIN ACCESS</span></div>
       <h2>Administrative Information</h2>
       <p>The bot checks the configured administrator's Telegram user ID. An administrator unlock session is held temporarily in application memory for up to 12 hours. The admin key is configured as a private server environment variable and should never be shared publicly.</p>
     </section>
-
     <section class="market-card policy-card">
       <div class="section-top"><span class="num">04</span><span class="section-label">YOUR CHOICES</span></div>
       <h2>Group and Channel Opt-Out</h2>
       <p>A group or channel administrator can request removal from GPH promotional registrations using the bot's /leavepromo command where supported. Group registration requires an administrator to use /joinpromo. Removing a registration does not delete messages already delivered by Telegram.</p>
     </section>
-
     <section class="market-card policy-card">
       <div class="section-top"><span class="num">05</span><span class="section-label">PURPOSE</span></div>
       <h2>How Information Is Used</h2>
       <p>Information is used to operate bot commands, verify administrator permissions, manage registered promotional destinations, deliver requested bot responses and maintain service security and reliability. GPH does not describe this information as being sold to advertisers.</p>
     </section>
-
     <section class="market-card policy-card">
       <div class="section-top"><span class="num">06</span><span class="section-label">THIRD PARTIES</span></div>
       <h2>Telegram and Hosting Providers</h2>
       <p>GPH uses Telegram to provide bot and messaging functionality and uses its hosting environment to run the service and store application data. Those providers may process information under their own terms and privacy policies. Their handling is not controlled by this policy.</p>
     </section>
-
     <section class="market-card policy-card">
       <div class="section-top"><span class="num">07</span><span class="section-label">RETENTION</span></div>
       <h2>Data Retention and Security</h2>
       <p>Registered group and channel records remain in the bot's data file until removed through the available feature or by service maintenance. Temporary admin unlock information is held in memory. We take reasonable steps to restrict access, but no internet service or storage method can be guaranteed completely secure.</p>
     </section>
-
     <section class="market-card policy-card">
       <div class="section-top"><span class="num">08</span><span class="section-label">CONTACT</span></div>
       <h2>Questions and Requests</h2>
       <p>For privacy questions or requests concerning information handled by GPH, contact our support team through <a href="https://t.me/Primee_Fx7">Telegram Support</a>. We may need enough information to identify the relevant chat or registration before handling a request.</p>
     </section>
-
     <section class="market-card policy-card">
       <div class="section-top"><span class="num">09</span><span class="section-label">UPDATES</span></div>
       <h2>Changes to This Policy</h2>
@@ -723,5 +755,20 @@ main.wrap{margin:0 auto!important;padding:0!important;max-width:760px!important}
 </section>
 </main>
 
+<script>
+(function(){
+ const drawer=document.getElementById('drawer');
+ const overlay=document.getElementById('drawer-overlay');
+ const open=document.getElementById('menu-open');
+ const close=document.getElementById('menu-close');
+ if(!drawer||!overlay||!open||!close)return;
+ function show(){drawer.classList.add('open');overlay.classList.add('open');}
+ function hide(){drawer.classList.remove('open');overlay.classList.remove('open');}
+ open.addEventListener('click',show);
+ close.addEventListener('click',hide);
+ overlay.addEventListener('click',hide);
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')hide();});
+})();
+</script>
 </body>
 </html>
