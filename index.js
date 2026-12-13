@@ -599,7 +599,7 @@ bot.launch().then(async () => {
   try {
     await bot.telegram.setChatMenuButton({
       type: "web_app",
-      text: "Open App",
+      text: "Mini App",
       web_app: { url: WEB_APP_URL }
     });
     console.log("Telegram Mini App Menu Button configured.");
