@@ -31,61 +31,1065 @@ h1{font-size:clamp(38px,10vw,57px);line-height:1;margin:14px 0 11px;letter-spaci
 footer{text-align:center;padding:22px 10px;color:#718078;font-size:9px;font-weight:800;letter-spacing:.8px}
 .line{width:55px;height:3px;border-radius:9px;margin:12px auto;background:linear-gradient(90deg,#b8dfbf,#176b49,#b8dfbf)}
 @media(max-width:360px){.grid{gap:8px}.tile{padding:14px 11px}}
+
+/* GPH drawer navigation */
+.logo{width:58px;height:58px;min-width:58px;overflow:visible;border-radius:16px;padding:3px}
+.logo img{display:block;width:100%;height:100%;object-fit:contain;object-position:center}
+.brand b{font-size:11px}
+header{position:sticky;top:8px;z-index:20}
+.menu-btn{width:43px;height:43px;border:1px solid #ffffff;border-radius:15px;background:linear-gradient(145deg,#fff,#e4f1e5);color:#176b49;font-size:22px;box-shadow:0 6px 18px #245b5717;cursor:pointer}
+.header-side{display:flex;align-items:center;gap:10px}
+.drawer-overlay{position:fixed;inset:0;background:#10271c55;backdrop-filter:blur(4px);z-index:40;opacity:0;visibility:hidden;transition:.25s}
+.drawer-overlay.open{opacity:1;visibility:visible}
+.drawer{position:fixed;z-index:41;left:0;top:0;bottom:0;width:min(310px,84vw);padding:22px 17px;background:linear-gradient(155deg,#fbfcf6f5,#e4f1e5f5);border-right:1px solid white;box-shadow:18px 0 50px #183c2825;backdrop-filter:blur(24px);transform:translateX(-105%);transition:transform .28s ease;overflow-y:auto}
+.drawer.open{transform:translateX(0)}
+.drawer-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:25px}
+.drawer-brand{display:flex;align-items:center;gap:11px}
+.drawer-brand img{width:54px;height:54px;object-fit:contain}
+.drawer-brand b{font-size:12px;display:block}
+.drawer-brand small{display:block;color:#176b49;font-size:9px;margin-top:4px;letter-spacing:1px}
+.drawer-close{border:0;background:#ffffffbd;color:#176b49;border-radius:12px;width:37px;height:37px;font-size:21px}
+.drawer-label{font-size:9px;font-weight:900;letter-spacing:2px;color:#78917d;margin:18px 8px 9px}
+.drawer-item{width:100%;display:flex;align-items:center;gap:13px;padding:14px 13px;margin:5px 0;border:1px solid transparent;border-radius:15px;background:transparent;text-align:left;color:#24352a;font-size:12px;font-weight:850}
+.drawer-item.active,.drawer-item:active{background:linear-gradient(135deg,#fff,#dcefe0);border-color:#ffffff;box-shadow:0 7px 20px #245b5712;color:#176b49}
+.drawer-item span:first-child{width:25px;text-align:center;font-size:17px}
+.drawer-foot{margin-top:25px;padding:15px;border-radius:17px;background:#ffffff91;border:1px solid white;color:#607365;font-size:10px;line-height:1.7}
+.page{min-height:260px}
+.page.active{display:block}
+.home-panel{display:none}
+.home-panel.active{display:block}
+main{padding-top:17px}
+
+
+/* GPH live market glass */
+header{justify-content:flex-start!important}
+header .brand{flex:1;min-width:0}
+header .brand b{color:#111!important}
+header .brand small{color:#202820!important}
+.logo{border-radius:50%!important;width:54px!important;height:54px!important;min-width:54px!important;overflow:hidden!important;padding:4px!important;background:#fff!important;border:2px solid #b8dfbf!important;box-shadow:0 5px 16px #176b4920}
+.logo img{border-radius:50%;object-fit:contain!important}
+.menu-btn{flex:0 0 43px;color:#111!important}
+.header-side{margin-left:auto}
+.live-pill{display:inline-flex;align-items:center;gap:7px;padding:9px 12px;border:1px solid #ffffff;border-radius:30px;background:linear-gradient(135deg,#fff,#e4f1e5);color:#111;font-size:11px;font-weight:950;letter-spacing:.5px;box-shadow:0 5px 15px #245b5712}
+.live-pill i{width:8px;height:8px;border-radius:50%;background:#20a45b;box-shadow:0 0 0 4px #20a45b20;animation:livePulse 1.5s infinite}
+@keyframes livePulse{50%{box-shadow:0 0 0 7px #20a45b08;opacity:.65}}
+.market-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.market-top h2{margin-top:8px!important}
+.market-note{margin:4px 0 0!important;font-size:10px!important}
+.refresh-icon{width:39px;height:39px;flex:0 0 39px;display:grid;place-items:center;border:1px solid white;border-radius:14px;background:#ffffffb8;font-size:24px;color:#176b49;cursor:pointer}
+.refresh-icon.busy{animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.market-status{display:flex;align-items:center;gap:8px;margin:17px 0 12px;padding:11px 13px;border-radius:14px;background:#ffffff9c;border:1px solid white;font-size:10px;font-weight:850;color:#202820}
+.status-dot{width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:#d49a30}
+.market-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.market-card{min-width:0;padding:14px 12px;border:1px solid #ffffff;border-radius:19px;background:linear-gradient(145deg,#fffffff0,#e2f2e5c9);box-shadow:0 8px 22px #245b5710,inset 0 1px 0 white;transition:transform .2s}
+.market-card.flash{animation:quoteFlash .55s ease}
+@keyframes quoteFlash{50%{transform:scale(.985);background:#dff3e3}}
+.market-card-head{display:flex;align-items:center;gap:8px}
+.market-icon{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(145deg,#fff,#dcefe0);border:1px solid #317f4a30;font-size:15px;font-weight:950;color:#176b49}
+.market-symbol{font-size:12px;font-weight:1000;color:#111}
+.market-name{font-size:9px;color:#59665d;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.market-price{font-size:clamp(15px,4.3vw,20px);font-weight:1000;color:#111;letter-spacing:-.5px;margin:15px 0 7px;overflow-wrap:anywhere}
+.market-bottom{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.market-change{font-size:10px;font-weight:950}
+.market-change.up{color:#16834c}
+.market-change.down{color:#c13c38}
+.market-change.flat{color:#59665d}
+.market-state{font-size:8px;font-weight:900;color:#59665d;background:#edf1e9;padding:5px 7px;border-radius:20px;white-space:nowrap}
+.market-state.live{color:#147844;background:#dff2e4}
+.market-state.closed{color:#9b6720;background:#fff0d5}
+.market-state.delayed{color:#98621c;background:#fff0d5}
+.market-foot{margin-top:13px;text-align:center;color:#59665d;font-size:9px;font-weight:750}
+.market-disclaimer{margin-top:14px;padding:12px;border:1px solid #ffffff;border-radius:14px;background:#ffffff85;color:#59665d;font-size:9px;line-height:1.7}
+.market-loading{grid-column:1/-1;padding:25px;text-align:center;color:#59665d;font-size:11px}
+@media(max-width:360px){.market-grid{gap:8px}.market-card{padding:11px 9px}.market-icon{width:30px;height:30px;flex-basis:30px}}
+
+
+.market-icon .flag-pair{display:flex;align-items:center;justify-content:center}.market-icon .flag-pair img{width:19px;height:19px;object-fit:cover;border-radius:50%;border:1.5px solid white;box-shadow:0 1px 4px #183c2830}.market-icon .flag-pair img+img{margin-left:-7px}.market-icon .crypto-icon{font-size:22px;color:#e99a16}
+/* GPH PREMIUM UI REPAIR */
+body{padding-top:94px!important;background:radial-gradient(ellipse at 8% 5%,#80be8f65,transparent 38%),radial-gradient(ellipse at 95% 24%,#a6d9b95c,transparent 38%),linear-gradient(145deg,#fbfcf6,#edf5eb 52%,#e1efe3)!important}
+body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at 50% 0%,#ffffff90,transparent 65%)}
+header.glass.wrap{position:fixed!important;top:max(9px,env(safe-area-inset-top))!important;left:50%!important;transform:translateX(-50%)!important;width:min(760px,calc(100% - 24px))!important;margin:0!important;z-index:35!important;padding:9px 12px!important;border:1px solid #ffffff!important;border-radius:21px!important;background:linear-gradient(130deg,#ffffffed,#e4f3e8e8)!important;box-shadow:0 10px 35px #176b4926,0 0 22px #79c99526,inset 0 1px 0 #fff!important;backdrop-filter:blur(25px)!important;-webkit-backdrop-filter:blur(25px)!important}
+header .brand{gap:9px!important}
+header .brand b{font-size:10px!important;letter-spacing:.35px}
+header .brand small{font-size:7px!important}
+header .logo{width:48px!important;height:48px!important;min-width:48px!important;border-radius:50%!important;overflow:hidden!important;padding:2px!important;border:2px solid #a9d9b5!important;box-shadow:0 0 0 3px #ffffffa8,0 4px 18px #176b4930!important;background:#fff!important}
+header .logo img{width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important;border-radius:50%!important}
+.menu-btn{border-radius:14px!important;background:linear-gradient(145deg,#fff,#d9f0df)!important;border:1px solid #ffffff!important;box-shadow:0 4px 14px #176b4925,0 0 12px #8ed0a044!important;color:#123d27!important}
+.live-pill{background:linear-gradient(135deg,#fff,#e1f4e6)!important;box-shadow:0 4px 15px #176b4920,0 0 12px #74c78b38!important}
+.drawer{display:flex!important;flex-direction:column!important;overflow:hidden!important;padding:17px 14px 13px!important;width:min(320px,86vw)!important;background:linear-gradient(155deg,#fbfffaf7,#e2f3e8f5 58%,#d8eddfef)!important;border-right:1px solid #fff!important;box-shadow:18px 0 55px #092d1d38,0 0 30px #6fc48a22!important}
+.drawer-top{flex:0 0 auto!important;margin:0 0 10px!important;padding:5px 4px 16px!important;border-bottom:1px solid #176b4920!important}
+.drawer-brand img{width:57px!important;height:57px!important;min-width:57px!important;border-radius:50%!important;object-fit:cover!important;padding:2px!important;background:#fff!important;border:2px solid #a8d9b4!important;box-shadow:0 0 0 4px #ffffff9c,0 5px 18px #176b492c!important}
+.drawer-brand b{font-size:12px!important;color:#102c1d!important;letter-spacing:.25px}
+.drawer-brand small{font-size:9px!important;font-weight:900!important;letter-spacing:1.5px!important}
+.drawer-close{width:39px!important;height:39px!important;border:1px solid #fff!important;background:linear-gradient(145deg,#fff,#dcefe2)!important;box-shadow:0 4px 13px #176b4920!important;font-size:23px!important}
+.drawer-scroll{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;overscroll-behavior:contain!important;padding:3px 3px 12px!important;scrollbar-width:thin;scrollbar-color:#9bc9a7 transparent}
+.drawer-scroll::-webkit-scrollbar{width:4px}
+.drawer-scroll::-webkit-scrollbar-thumb{background:#9bc9a7;border-radius:10px}
+.drawer-label{margin:17px 9px 8px!important;color:#648572!important;font-size:9px!important;letter-spacing:2px!important}
+.drawer-item{position:relative!important;min-height:48px!important;margin:4px 0!important;padding:13px 13px!important;border:1px solid transparent!important;border-radius:15px!important;font-size:12px!important;font-weight:850!important;color:#263c2e!important;transition:all .2s ease!important}
+.drawer-item span:first-child{width:28px!important;height:28px!important;display:grid!important;place-items:center!important;border-radius:10px!important;background:#ffffffa8!important;box-shadow:inset 0 1px 0 #fff!important}
+.drawer-item.active{background:linear-gradient(110deg,#ffffff,#d9f0df)!important;border-color:#ffffff!important;color:#12613b!important;box-shadow:0 6px 19px #176b4920,0 0 13px #8bd29b36,inset 0 1px 0 #fff!important}
+.drawer-item.active:before{content:"";position:absolute;left:-1px;top:9px;bottom:9px;width:3px;border-radius:5px;background:#17834d;box-shadow:0 0 10px #36b66c}
+.drawer-foot{flex:0 0 auto!important;margin:10px 1px 0!important;padding:13px!important;border-radius:16px!important;background:linear-gradient(135deg,#ffffffd9,#e9f6ebd9)!important;border:1px solid #fff!important;box-shadow:0 6px 20px #176b4915,inset 0 1px 0 #fff!important}
+.drawer-overlay{z-index:39!important;background:#071d13a0!important;backdrop-filter:blur(7px)!important}
+.page{border:1px solid #fff!important;box-shadow:0 15px 38px #176b4918,0 0 20px #8acb9b20,inset 0 1px 0 #fff!important}
+.market-card{box-shadow:0 9px 24px #176b4916,0 0 13px #8acb9b1a,inset 0 1px 0 #fff!important}
+.market-icon{box-shadow:0 4px 12px #176b4917,0 0 9px #8acb9b26!important}
+.market-chart{margin-top:19px;padding:14px;border:1px solid #fff;border-radius:21px;background:linear-gradient(145deg,#ffffffed,#e1f1e5d9);box-shadow:0 12px 30px #176b491b,0 0 18px #82c99626,inset 0 1px 0 #fff;overflow:hidden}
+.market-chart-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:11px}
+.market-chart-head b{font-size:13px;color:#142c1e}
+.market-chart-head small{font-size:9px;color:#648572;font-weight:850}
+.market-chart-frame{height:350px;overflow:hidden;border-radius:14px;background:#fff;position:relative}
+.market-chart-frame iframe{width:100%;height:100%;border:0;pointer-events:none}
+.market-chart-lock{margin-top:9px;text-align:center;color:#718078;font-size:9px;font-weight:800}
+@media(max-width:380px){.market-chart-frame{height:300px}header .brand b{font-size:9px!important}.live-pill{padding:8px 9px!important}}
+
+
+/* GPH FINAL FIX */
+html,body{min-height:100%;overflow-x:hidden!important}
+body{padding-top:105px!important}
+header.glass.wrap{
+ position:fixed!important;
+ top:calc(env(safe-area-inset-top,0px) + 9px)!important;
+ left:12px!important;
+ right:12px!important;
+ width:auto!important;
+ max-width:760px!important;
+ margin:0 auto!important;
+ transform:none!important;
+ z-index:1000!important;
+}
+header.glass.wrap .menu-btn,
+header.glass.wrap .brand,
+header.glass.wrap .header-side{flex-shrink:0}
+header.glass.wrap .brand{flex:1 1 auto!important;min-width:0!important}
+header.glass.wrap .brand b{white-space:nowrap!important}
+.drawer{
+ top:0!important;
+ bottom:0!important;
+ height:100dvh!important;
+ max-height:100dvh!important;
+ display:flex!important;
+ flex-direction:column!important;
+ overflow:hidden!important;
+}
+.drawer-top{flex:0 0 auto!important}
+.drawer-scroll{
+ flex:1 1 0!important;
+ min-height:0!important;
+ overflow-y:auto!important;
+ overscroll-behavior:contain!important;
+ -webkit-overflow-scrolling:touch!important;
+}
+.drawer-foot{flex:0 0 auto!important}
+.asset-coin{
+ width:31px;height:31px;display:grid;place-items:center;
+ flex:0 0 31px;border-radius:50%;overflow:hidden;
+ border:2px solid #ffffffd9;
+ box-shadow:0 2px 8px #17291c35,inset 0 1px 3px #ffffffa8;
+}
+.asset-coin b{font-weight:1000;line-height:1}
+.gold-coin{
+ background:radial-gradient(circle at 30% 23%,#fff4b5 0%,#f6d66c 22%,#c58b19 62%,#80520a 100%);
+ color:#684208;
+ border-color:#f7e2a1;
+}
+.gold-coin b{font-size:14px;text-shadow:0 1px 1px #fff7}
+.silver-coin{
+ background:radial-gradient(circle at 30% 23%,#fff 0%,#e8edf0 25%,#aab7c0 65%,#667782 100%);
+ color:#34434c;
+ border-color:#e9f0f4;
+}
+.silver-coin b{font-size:13px;text-shadow:0 1px 1px #fff}
+.bitcoin-coin{
+ background:radial-gradient(circle at 30% 22%,#ffca62,#f7931a 58%,#bd6500 100%);
+ color:#fff;
+ border-color:#ffe0a5;
+ box-shadow:0 3px 10px #d9821745,inset 0 1px 3px #fff9;
+}
+.bitcoin-coin b{font-family:Arial,sans-serif;font-size:23px;font-weight:900}
+.market-chart{
+ border:1px solid #ffffff!important;
+ background:linear-gradient(140deg,#ffffffc9,#e2f2e6b8)!important;
+ backdrop-filter:blur(24px) saturate(145%)!important;
+ -webkit-backdrop-filter:blur(24px) saturate(145%)!important;
+ box-shadow:0 14px 34px #176b4924,0 0 20px #8acb9b30,inset 0 1px 0 #fff!important;
+}
+.market-chart-frame{
+ border:1px solid #ffffff!important;
+ background:linear-gradient(145deg,#ffffffd9,#e8f3e9d9)!important;
+ box-shadow:inset 0 1px 0 #fff,0 5px 16px #176b491c!important;
+ backdrop-filter:blur(18px)!important;
+ -webkit-backdrop-filter:blur(18px)!important;
+}
+.market-chart-frame iframe{display:block!important}
+@media(max-width:380px){
+ body{padding-top:98px!important}
+ header.glass.wrap{left:8px!important;right:8px!important}
+ header .brand b{font-size:8px!important}
+}
+
+
+/* GPH COMPLETE MARKET DESIGN */
+#market-featured{display:block;margin:12px 0 13px}
+#market-featured .market-card{
+  min-height:132px;
+  padding:19px 17px;
+  border-radius:23px;
+}
+.market-card{
+  min-height:112px;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  background:linear-gradient(145deg,#ffffffef,#e4f2e7dc)!important;
+  border:1px solid #ffffff!important;
+  box-shadow:0 9px 25px #176b4915,0 0 13px #8acb9b20,inset 0 1px 0 #fff!important;
+  backdrop-filter:blur(20px) saturate(135%);
+  -webkit-backdrop-filter:blur(20px) saturate(135%);
+}
+.market-card.featured-gold{
+  background:linear-gradient(125deg,#fffdf4f5,#f7edcfed 55%,#e8d7a9e8)!important;
+  border:1px solid #fff!important;
+  box-shadow:0 13px 30px #a17a2920,0 0 20px #e3c77730,inset 0 1px 0 #fff!important;
+}
+.market-identity{min-width:0}
+.market-symbol{font-size:13px!important;letter-spacing:.25px}
+.featured-gold .market-symbol{font-size:16px!important}
+.featured-tag{
+  margin-left:auto;
+  padding:6px 10px;
+  border-radius:20px;
+  background:#ffffffb8;
+  border:1px solid #ffffff;
+  color:#8b6418;
+  font-size:8px;
+  font-weight:950;
+  letter-spacing:1px;
+}
+.featured-gold .market-icon{width:48px;height:48px;flex-basis:48px}
+.featured-gold .market-price{font-size:clamp(25px,7vw,32px)!important;margin:13px 0 8px}
+.market-price{font-variant-numeric:tabular-nums}
+.market-unit{font-size:8px;color:#718078;font-weight:800}
+.market-icon .asset-coin{
+  width:100%;height:100%;border-radius:50%;
+  display:grid;place-items:center;
+}
+.market-icon .bitcoin-coin b{font-size:23px}
+.market-icon .gold-coin b,.market-icon .silver-coin b{font-size:14px}
+.market-icon .flag-pair{width:100%;height:100%}
+.market-icon .flag-pair img{
+  width:20px;height:20px;object-fit:cover;
+  border-radius:50%;border:1.5px solid white;
+}
+.market-icon .flag-pair img+img{margin-left:-6px}
+.market-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:11px!important}
+.market-chart{
+  margin-top:20px!important;
+  padding:15px!important;
+  border:1px solid #ffffff!important;
+  border-radius:23px!important;
+  background:linear-gradient(145deg,#ffffffd9,#e2f1e5c9)!important;
+  box-shadow:0 13px 32px #176b491c,0 0 20px #8acb9b25,inset 0 1px 0 #fff!important;
+  backdrop-filter:blur(24px) saturate(145%)!important;
+  -webkit-backdrop-filter:blur(24px) saturate(145%)!important;
+}
+.market-chart-frame{
+  border:1px solid #ffffff!important;
+  border-radius:17px!important;
+  overflow:hidden!important;
+  background:#f5f7ef!important;
+  box-shadow:inset 0 1px 0 #fff,0 5px 18px #176b491b!important;
+}
+header.glass.wrap{
+  position:fixed!important;
+  transform:none!important;
+  top:calc(env(safe-area-inset-top,0px) + 9px)!important;
+  left:12px!important;right:12px!important;
+  width:auto!important;margin:0!important;
+  z-index:1000!important;
+}
+.drawer{
+  display:flex!important;flex-direction:column!important;
+  overflow:hidden!important;height:100dvh!important;
+}
+.drawer-top,.drawer-foot{flex-shrink:0!important}
+.drawer-scroll{
+  flex:1 1 0!important;min-height:0!important;
+  overflow-y:auto!important;
+  -webkit-overflow-scrolling:touch!important;
+  overscroll-behavior:contain!important;
+}
+@media(max-width:380px){
+  .market-grid{gap:8px!important}
+  .market-card{padding:12px 10px}
+  #market-featured .market-card{padding:17px 14px}
+}
+
+
+/* GPH FINAL COMPACT LAYOUT */
+body{padding-top:82px!important}
+header.glass.wrap{
+  position:fixed!important;
+  top:calc(env(safe-area-inset-top,0px) + 8px)!important;
+  left:10px!important;right:10px!important;
+  width:auto!important;max-width:760px!important;
+  margin:0 auto!important;transform:none!important;
+  z-index:1000!important;
+}
+main.wrap{padding:7px 0 14px!important}
+#page-market{
+  display:flex!important;flex-direction:column!important;
+  gap:0!important;min-height:0!important;
+  margin-top:5px!important;padding:15px!important;
+}
+#page-market .market-top{order:0}
+#page-market .market-status{order:1;margin:10px 0 8px!important;padding:9px 11px!important}
+#market-featured{order:2!important;display:block!important;margin:7px 0 9px!important}
+#market-featured .market-card{min-height:108px!important;padding:15px!important}
+#page-market .market-grid{order:3!important;gap:8px!important}
+.market-card{min-height:98px!important;padding:11px 10px!important;border-radius:16px!important}
+.featured-gold .market-price{margin:9px 0 6px!important}
+#page-market .market-foot{order:4;margin-top:9px!important}
+#page-market .market-disclaimer{order:5;margin-top:9px!important;padding:9px 10px!important}
+#page-market .market-top h2{font-size:20px!important;margin:5px 0!important}
+#page-market .market-note{font-size:9px!important}
+.drawer{
+  position:fixed!important;inset:0 auto 0 0!important;
+  height:100dvh!important;max-height:100dvh!important;
+  display:flex!important;flex-direction:column!important;
+  overflow:hidden!important;padding: max(14px,env(safe-area-inset-top)) 14px max(12px,env(safe-area-inset-bottom))!important;
+}
+.drawer-top{flex:0 0 auto!important;margin:0 0 8px!important;padding:5px 4px 13px!important}
+.drawer-scroll{
+  flex:1 1 0!important;min-height:0!important;
+  overflow-y:auto!important;overflow-x:hidden!important;
+  -webkit-overflow-scrolling:touch!important;
+  overscroll-behavior:contain!important;
+  padding:4px 3px 12px!important;
+}
+.drawer-foot{flex:0 0 auto!important;margin:8px 1px 0!important}
+.drawer-item{min-height:45px!important;margin:3px 0!important;padding:10px 12px!important}
+.drawer-label{margin:13px 9px 7px!important}
+@media(max-width:380px){
+  body{padding-top:78px!important}
+  #page-market{padding:12px!important}
+  .market-grid{gap:7px!important}
+  .market-card{padding:10px 8px!important}
+}
+
+
+
+
+/* GPH FIXED DRAWER — FINAL */
+.drawer{
+ position:fixed!important;inset:0 auto 0 0!important;
+ width:min(320px,86vw)!important;height:100vh!important;height:100dvh!important;
+ padding:0!important;overflow:hidden!important;display:block!important;
+ border:1px solid #287653!important;border-left:0!important;
+ border-radius:0 23px 23px 0!important;
+ background:linear-gradient(155deg,#073d2c,#052f23 65%,#03251b)!important;
+ box-shadow:18px 0 55px #001b13a8!important;
+}
+.drawer-top{
+ position:absolute!important;top:0!important;left:0!important;right:0!important;
+ height:106px!important;min-height:106px!important;
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ padding:max(14px,env(safe-area-inset-top)) 16px 12px!important;margin:0!important;
+ background:linear-gradient(120deg,#0b5038,#073725)!important;
+ border-bottom:1px solid #ffffff20!important;
+ z-index:3!important;
+}
+.drawer-brand{display:flex!important;align-items:center!important;gap:12px!important}
+.drawer-brand img{
+ width:53px!important;height:53px!important;min-width:53px!important;
+ object-fit:cover!important;border-radius:15px!important;padding:2px!important;
+ background:#f2fff7!important;border:1px solid #8ce0b3!important;
+}
+.drawer-brand b{color:#f1fff7!important;font-size:12px!important;letter-spacing:.4px!important}
+.drawer-brand small{display:block!important;color:#8fe0b5!important;font-size:9px!important;letter-spacing:1.5px!important;margin-top:5px!important}
+.drawer-close{
+ width:36px!important;height:36px!important;border:1px solid #ffffff25!important;
+ border-radius:50%!important;background:#ffffff12!important;color:#eafff2!important;
+ font-size:22px!important;
+}
+.drawer-scroll{
+ position:absolute!important;top:106px!important;bottom:104px!important;
+ left:0!important;right:0!important;width:100%!important;
+ min-height:0!important;height:auto!important;overflow-x:hidden!important;
+ overflow-y:auto!important;padding:15px 13px 20px!important;
+ -webkit-overflow-scrolling:touch!important;overscroll-behavior:contain!important;
+ scrollbar-width:thin!important;scrollbar-color:#4c9a73 transparent!important;
+ touch-action:pan-y!important;
+}
+.drawer-label{margin:13px 10px 8px!important;color:#83b99b!important;font-size:9px!important;font-weight:800!important;letter-spacing:1.8px!important}
+.drawer-item{
+ min-height:48px!important;width:100%!important;display:flex!important;
+ align-items:center!important;gap:13px!important;padding:9px 12px!important;
+ margin:4px 0!important;border:1px solid transparent!important;
+ border-radius:13px!important;background:transparent!important;
+ color:#d5e9dd!important;font-size:13px!important;font-weight:650!important;
+}
+.drawer-item span:first-child{
+ width:30px!important;height:30px!important;flex:0 0 30px!important;
+ display:grid!important;place-items:center!important;border-radius:9px!important;
+ background:#ffffff12!important;color:#9be8bd!important;font-size:16px!important;
+}
+.drawer-item.active{
+ color:#fff!important;background:linear-gradient(100deg,#176b49,#105239)!important;
+ border-color:#53b88755!important;box-shadow:inset 3px 0 #83e3b0!important;
+}
+.drawer-foot{
+ position:absolute!important;left:0!important;right:0!important;bottom:0!important;
+ min-height:80px!important;margin:0!important;
+ padding:12px 16px max(13px,env(safe-area-inset-bottom))!important;
+ background:#03271d!important;border-top:1px solid #ffffff20!important;
+ border-radius:0 0 22px 0!important;box-shadow:none!important;
+ color:#a9cbb7!important;font-size:10px!important;line-height:1.55!important;
+ z-index:3!important;
+}
+.drawer-overlay{position:fixed!important;inset:0!important;z-index:39!important}
+.menu-btn{
+ width:42px!important;height:42px!important;min-width:42px!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ padding:0!important;border:0!important;border-radius:0!important;
+ background:transparent!important;box-shadow:none!important;
+ color:#126443!important;font-size:0!important;
+}
+.menu-btn::before,.menu-btn::after{display:none!important;content:none!important}
+.menu-btn svg{display:block!important;width:27px!important;height:27px!important;
+ stroke:#126443!important;fill:none!important;stroke-width:2!important;
+ stroke-linecap:round!important;stroke-linejoin:round!important}
+html.gph-drawer-open{overflow:hidden!important}
+body.gph-drawer-open{
+ position:fixed!important;top:var(--gph-lock-top,0px)!important;
+ left:0!important;right:0!important;width:100%!important;
+ overflow:hidden!important;overscroll-behavior:none!important;
+}
+
+
+/* GPH HEADER AND DRAWER LOGO CLEANUP */
+header.glass.wrap{
+ position:relative!important;
+ top:auto!important;left:auto!important;right:auto!important;
+ transform:none!important;
+ margin:8px auto 18px!important;
+}
+.drawer-top{
+ height:48px!important;min-height:48px!important;
+ padding:8px 14px!important;
+ justify-content:flex-end!important;
+ background:transparent!important;
+ border:0!important;
+}
+.drawer-scroll{top:48px!important}
+.drawer-foot{min-height:80px!important}
+
+
+/* GPH HEADER / MARKET SPACING AND DRAWER LAYER FIX */
+body{
+ padding-top:0!important;
+}
+header.glass.wrap{
+ position:relative!important;
+ top:auto!important;left:auto!important;right:auto!important;
+ transform:none!important;
+ margin:8px auto 0!important;
+ z-index:20!important;
+}
+main.wrap{
+ margin-top:0!important;
+ padding-top:0!important;
+}
+#page-market{
+ margin-top:0!important;
+}
+.drawer-overlay{
+ z-index:9998!important;
+}
+.drawer{
+ z-index:9999!important;
+}
+
+
+/* GPH HEADER AND DRAWER FINAL OVERRIDE */
+body{padding-top:94px!important}
+header.glass.wrap{
+ position:fixed!important;
+ top:max(9px,env(safe-area-inset-top))!important;
+ left:50%!important;right:auto!important;
+ transform:translateX(-50%)!important;
+ width:min(760px,calc(100% - 24px))!important;
+ margin:0!important;z-index:35!important;
+}
+main.wrap{margin-top:0!important;padding-top:0!important}
+#page-market{margin-top:0!important}
+.drawer{z-index:9999!important}
+.drawer-overlay{z-index:9998!important}
+.drawer-top{
+ position:absolute!important;top:0!important;left:0!important;right:0!important;
+ height:100px!important;min-height:100px!important;
+ box-sizing:border-box!important;
+ display:flex!important;align-items:center!important;
+ justify-content:space-between!important;
+ padding:12px 13px!important;margin:0!important;
+ background:linear-gradient(120deg,#0b5038,#073725)!important;
+ border-bottom:1px solid #ffffff20!important;
+}
+.drawer-brand{display:flex!important;align-items:center!important;gap:10px!important}
+.drawer-brand img{
+ display:block!important;width:49px!important;height:49px!important;
+ min-width:49px!important;object-fit:cover!important;
+ border-radius:13px!important;padding:2px!important;
+ background:#f2fff7!important;border:1px solid #8ce0b3!important;
+}
+.drawer-brand b{display:block!important;color:#f1fff7!important;font-size:11px!important}
+.drawer-brand small{display:block!important;color:#8fe0b5!important;font-size:8px!important;letter-spacing:1.4px!important;margin-top:5px!important}
+.drawer-scroll{top:100px!important}
+\n</style>
+
+<style id="gph-fixed-header-final">
+header.glass.wrap{
+ position:sticky!important;
+ top:max(8px,env(safe-area-inset-top))!important;
+ left:auto!important;
+ right:auto!important;
+ transform:none!important;
+ width:min(760px,calc(100% - 28px))!important;
+ margin:8px auto 18px!important;
+ z-index:30!important;
+}
+body{padding-top:0!important}
 </style>
+
 </head>
 <body>
+
 <header class="glass wrap">
+ <button class="menu-btn" id="menu-open" aria-label="Open menu">
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+   <path d="M3 6h18M3 12h18M3 18h18"/>
+  </svg>
+ </button>
  <div class="brand">
-  <div class="logo">GPH<img src="https://i.ibb.co/6Vqvtr9/ebe40054-43b6-435e-b028-5f66c3e931c7-1.webp" onerror="this.style.display='none'" alt="GPH"></div>
+  <div class="logo"><img src="assets/gph-logo.webp" alt="GPH Logo" onerror="this.style.display='none';this.parentElement.textContent='GPH'"></div>
   <div><b>𝗚𝗢𝗟𝗗 𝗣𝗜𝗣𝗦 𝗛𝗨𝗡𝗧𝗘𝗥</b><small>GOLD · MARKETS · COMMUNITY</small></div>
  </div>
- <span class="pill">● GPH APP</span>
+ <div class="header-side"><span class="live-pill"><i></i>Live</span></div>
 </header>
+
+<div class="drawer-overlay" id="drawer-overlay"></div>
+<aside class="drawer" id="drawer" aria-label="Main navigation">
+ <div class="drawer-top">
+  <div class="drawer-brand">
+   <img src="assets/gph-logo.webp" alt="GPH Logo">
+   <div><b>GOLD PIPS HUNTER</b><small>GPH ECOSYSTEM</small></div>
+  </div>
+  <button class="drawer-close" id="menu-close" aria-label="Close menu">×</button>
+ </div>
+ <div class="drawer-scroll">
+ <div class="drawer-label">MAIN MENU</div>
+ <button class="drawer-item active" data-page="market"><span>◈</span>Market Info</button>
+ <button class="drawer-item" data-page="premium"><span>◇</span>Premium</button>
+ <button class="drawer-item" data-page="about"><span>✦</span>About GPH</button>
+ <button class="drawer-item" data-page="support"><span>✉</span>Support</button>
+ <div class="drawer-label">INFORMATION</div>
+ <button class="drawer-item" data-link="https://hamadd7.github.io/GoldPipsHunter/privacy.html"><span>◇</span>Privacy Policy</button>
+ <button class="drawer-item" data-link="https://hamadd7.github.io/GoldPipsHunter/terms.html"><span>▣</span>Terms & Conditions</button>
+ </div>
+ <div class="drawer-foot">GPH provides general information and educational content. Always make informed and responsible decisions.</div>
+</aside>
+
 <main class="wrap">
- <section class="glass hero">
-  <div class="kicker">XAUUSD / GPH ECOSYSTEM</div>
+ <section class="glass page active" id="page-market">
+  <div class="market-top">
+   <div>
+    <div class="kicker">GPH / LIVE MARKET DESK</div>
+    <h2>Market Overview</h2>
+    <p class="market-note">Indicative market quotes · Informational display only</p>
+   </div>
+   <div class="refresh-icon" id="market-refresh" title="Refresh markets">↻</div>
+  </div>
+  <div class="market-status" id="market-status"><span class="status-dot"></span><span>Connecting to market feed...</span></div>
+  <div id="market-featured"></div>
+  <div class="market-grid" id="market-grid">
+   <div class="market-loading">Loading market quotes...</div>
+  </div>
+
+
+  <div class="market-foot" id="market-updated">Waiting for first update</div>
+  <div class="market-disclaimer">Quotes are indicative and may be delayed or unavailable when a market is closed. Not trading advice.</div>
+ </section>
+
+ <section class="glass page" id="page-premium">
+  <div class="premium-hero" style="text-align:center;padding:22px 12px 18px">
+
+   <span class="kicker">GOLD PIPS HUNTER</span>
+   <h2 style="font-size:27px;margin:12px 0 8px">Premium</h2>
+   <p style="color:var(--muted,#718078);line-height:1.7;margin:0">
+    Explore GPH Premium membership and get the latest membership details directly from our contact.
+   </p>
+  </div>
+
+  <div style="display:grid;gap:12px;margin:12px 0 20px">
+   <div class="market-card" style="padding:17px">
+    <div style="font-size:20px;margin-bottom:8px">Membership Information</div>
+    <p style="margin:0;color:var(--muted,#718078);line-height:1.6">
+     Ask about available membership options, access and current terms.
+    </p>
+   </div>
+   <div class="market-card" style="padding:17px">
+    <div style="font-size:20px;margin-bottom:8px">Direct Contact</div>
+    <p style="margin:0;color:var(--muted,#718078);line-height:1.6">
+     Contact the GPH representative for details before making a decision.
+    </p>
+   </div>
+  </div>
+
+  <a href="https://t.me/Hamadd_Fx" target="_blank" rel="noopener"
+     style="display:flex;align-items:center;justify-content:center;gap:9px;
+     width:100%;box-sizing:border-box;padding:15px 18px;border-radius:15px;
+     background:linear-gradient(120deg,#16794d,#0b5939);color:#fff;
+     text-decoration:none;font-weight:900;font-size:14px;
+     box-shadow:0 8px 20px #176b4930">
+   Contact Now ↗
+  </a>
+  <p style="font-size:10px;text-align:center;color:var(--muted,#718078);margin-top:13px">
+   Membership terms and pricing are confirmed directly by the contact.
+  </p>
+ </section>
+
+ <section class="glass home-panel" id="page-home">
+  <div class="kicker">WELCOME TO GPH</div>
   <h1>Welcome to<br><span>GPH.</span></h1>
   <p class="intro">Your Gold Pips Hunter information and learning center. Explore our resources and official community.</p>
   <div class="chips"><span class="chip">GPH COMMUNITY</span><span class="chip">EDUCATIONAL CONTENT</span></div>
- </section>
- <div class="heading"><b>Explore GPH</b><small>QUICK ACCESS</small></div>
- <section class="grid">
+  <div class="heading"><b>Explore GPH</b><small>QUICK ACCESS</small></div>
   <button class="tile" data-page="market"><span class="ico">◈</span><b>Market Info</b><small>General gold-market information</small></button>
-  <button class="tile" data-page="learn"><span class="ico">▤</span><b>Learning Center</b><small>Trading concepts and education</small></button>
-  <button class="tile" data-page="about"><span class="ico">✦</span><b>About GPH</b><small>Learn about our community</small></button>
-  <button class="tile" data-page="support"><span class="ico">✉</span><b>Support</b><small>Contact the support team</small></button>
-  <button class="tile" data-link="https://hamadd7.github.io/GoldPipsHunter/privacy.html"><span class="ico">◇</span><b>Privacy Center</b><small>Read our privacy policy</small></button>
-  <button class="tile" data-link="https://hamadd7.github.io/GoldPipsHunter/terms.html"><span class="ico">▣</span><b>Terms & Conditions</b><small>Read service terms</small></button>
-  <button class="tile" data-link="https://t.me/GoldPipsHunter009"><span class="ico">➤</span><b>Official Channel</b><small>Visit GPH on Telegram</small></button>
  </section>
- <section class="glass status"><span class="dot"></span><b>GPH Mini App is ready</b><small>WELCOME</small></section>
- <section class="glass page" id="page-market"><h2>Market Information</h2><p>General market information and educational context. Market prices can move quickly and information may be delayed. Nothing here is a personal recommendation or promise of results.</p><button class="back" data-back>← Back to Home</button></section>
- <section class="glass page" id="page-learn"><h2>Learning Center</h2><p>Explore market terminology, chart reading, risk awareness and responsible decision-making. Content is educational only.</p><button class="back" data-back>← Back to Home</button></section>
- <section class="glass page" id="page-about"><h2>About GOLD PIPS HUNTER</h2><p>GPH is a community for gold-market information and educational content. We do not guarantee profits or specific market outcomes.</p><button class="back" data-back>← Back to Home</button></section>
- <section class="glass page" id="page-support"><h2>GPH Support</h2><p>Need help with the Mini App or bot? Contact the GPH support team.</p><button class="back" id="support-link">Contact Support ↗</button><button class="back" data-back>← Back to Home</button></section>
+
+ <section class="glass page" id="page-learn">
+  <div class="academy-head">
+   <span class="academy-tag">GPH EDUCATION</span>
+   <h2>Trading Academy</h2>
+   <p>Learn market concepts step by step. Build your knowledge at your own pace.</p>
+   <div class="academy-progress">
+    <div class="academy-progress-top"><b>Your Learning Progress</b><strong id="academy-count">0 / 6 Completed</strong></div>
+    <div class="academy-track"><span id="academy-bar"></span></div>
+   </div>
+  </div>
+  <div id="academy-list"></div>
+  <div id="academy-detail" hidden></div>
+  <p class="academy-disclaimer">Educational content only. This Academy does not provide trading signals, financial advice or guaranteed outcomes.</p>
+ </section>
+
+ <section class="glass page" id="page-about">
+  <h2>About GOLD PIPS HUNTER</h2>
+  <p>GPH is a community for gold-market information and educational content. Our goal is to make market concepts easier to understand.</p>
+  <p>We do not guarantee profits or specific market outcomes.</p>
+ </section>
+
+ <section class="glass page" id="page-support">
+  <h2>GPH Support</h2>
+  <p>Need help with the Mini App or bot? Contact the GPH support team.</p>
+  <button class="back" id="support-link">Contact Support ↗</button>
+ </section>
  <footer>GOLD PIPS HUNTER · GPH ECOSYSTEM<div class="line"></div></footer>
 </main>
+
+
 <script>
 (function(){
+ const quoteUrl='https://biquote.io/api/latest';
+ const marketGrid=document.getElementById('market-grid');
+ const refreshIcon=document.getElementById('market-refresh') ||
+   document.querySelector('.refresh-icon,[aria-label*="refresh" i]');
+ const marketStatus=document.getElementById('market-status');
+ const marketUpdated=document.getElementById('market-updated');
+ let lastPrices={};
+
  const tg=window.Telegram&&window.Telegram.WebApp;
  if(tg){tg.ready();tg.expand();try{tg.setHeaderColor('#f5f7ef');tg.setBackgroundColor('#f5f7ef')}catch(e){}}
- const pages=[...document.querySelectorAll('.page')];
+ const drawer=document.getElementById('drawer');
+ const overlay=document.getElementById('drawer-overlay');
+ const openBtn=document.getElementById('menu-open');
+ const closeBtn=document.getElementById('menu-close');
+ let gphDrawerScrollY=0;
+function openDrawer(){
+ gphDrawerScrollY=window.scrollY||window.pageYOffset||0;
+ document.documentElement.classList.add('gph-drawer-open');
+ document.body.classList.add('gph-drawer-open');
+ document.body.style.setProperty('--gph-lock-top',`-${gphDrawerScrollY}px`);
+ drawer.classList.add('open');
+ overlay.classList.add('open');
+}
+ function closeDrawer(){
+ drawer.classList.remove('open');
+ overlay.classList.remove('open');
+ document.documentElement.classList.remove('gph-drawer-open');
+ document.body.classList.remove('gph-drawer-open');
+ document.body.style.removeProperty('--gph-lock-top');
+ window.scrollTo(0,gphDrawerScrollY);
+}
  function show(id){
-  pages.forEach(p=>p.classList.toggle('active',p.id==='page-'+id));
-  document.querySelector('.grid').style.display=id?'none':'grid';
-  document.querySelector('.heading').style.display=id?'none':'flex';
-  if(id)document.getElementById('page-'+id).scrollIntoView({behavior:'smooth',block:'start'});
-  else window.scrollTo({top:0,behavior:'smooth'});
+
+  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+id));
+  document.querySelectorAll('.home-panel').forEach(p=>p.classList.toggle('active',p.id==='page-'+id));
+  document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===id));
+  closeDrawer();
+  window.scrollTo({top:0,behavior:'smooth'});
  }
- document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.page)));
- document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',()=>show('')));
+ openBtn.addEventListener('click',openDrawer);
+ closeBtn.addEventListener('click',closeDrawer);
+ overlay.addEventListener('click',closeDrawer);
+ document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>{
+  if(b.dataset.page==='premium'){
+    closeDrawer();
+    window.location.href='premium.html';
+    return;
+  }
+  show(b.dataset.page);
+ }));
  document.querySelectorAll('[data-link]').forEach(b=>b.addEventListener('click',()=>{
   const url=b.dataset.link;
-  if(tg&&url.includes('t.me/'))tg.openTelegramLink(url);
-  else if(tg)tg.openLink(url);else window.open(url,'_blank','noopener');
+  if(tg)tg.openLink(url);else window.open(url,'_blank','noopener');
+  closeDrawer();
  }));
- document.getElementById('support-link').addEventListener('click',()=>{if(tg)tg.openTelegramLink('https://t.me/Primee_Fx7');else window.open('https://t.me/Primee_Fx7','_blank','noopener')});
+ document.getElementById('support-link').addEventListener('click',()=>{
+  const url='https://t.me/Primee_Fx7';
+  if(tg)tg.openTelegramLink(url);else window.open(url,'_blank','noopener');
+ });
+
+
+ // GPH TRADING ACADEMY
+ const academyLessons = [
+  {
+   title:'Forex & Gold Basics', icon:'🥇', level:'BEGINNER', time:'5 MIN',
+   intro:'Understand the foreign exchange market and how gold is commonly quoted.',
+   body:[
+    ['What is Forex?','Forex means foreign exchange. It is a global market where currencies are exchanged. Currency pairs such as EUR/USD show the value of one currency against another.'],
+    ['Understanding XAUUSD','XAUUSD is a commonly used symbol for gold priced in US dollars. XAU represents gold and USD represents the US dollar.'],
+    ['What moves prices?','Prices can be influenced by economic data, interest rates, market demand, currency movements and global events. No single factor predicts every price movement.']
+   ],
+   points:['Forex is the market for exchanging currencies.','XAUUSD represents gold against the US dollar.','Market prices can move up or down.'],
+   question:'What does XAUUSD represent?',
+   options:['Gold priced in US dollars','Euro against the US dollar','Silver priced in euros'],
+   answer:0,
+   explain:'Correct. XAUUSD is the commonly used symbol for gold against the US dollar.'
+  },
+  {
+   title:'Candlestick Patterns', icon:'🕯️', level:'BEGINNER', time:'6 MIN',
+   intro:'Learn what candle bodies and wicks communicate on a price chart.',
+   body:[
+    ['Candle anatomy','A candlestick shows the open, high, low and close prices for a selected time period. The body represents the open-to-close range, while the wicks show the high and low.'],
+    ['Bullish and bearish candles','A bullish candle closes above its open. A bearish candle closes below its open. Candle colours can vary depending on chart settings.'],
+    ['Common patterns','Doji, engulfing and hammer are names given to candle shapes. A pattern alone does not confirm what the market will do next.']
+   ],
+   points:['The body shows the open and close.','Wicks show the high and low.','Patterns need context and are not guarantees.'],
+   question:'What do a candle’s wicks show?',
+   options:['The high and low','Only the closing price','Trading account balance'],
+   answer:0,
+   explain:'Correct. The upper and lower wicks show the high and low reached during that candle period.'
+  },
+  {
+   title:'Support & Resistance', icon:'📊', level:'BEGINNER', time:'6 MIN',
+   intro:'Understand price zones that traders commonly study on charts.',
+   body:[
+    ['Support','Support is an area where price has previously found buying interest or slowed its decline. It is a zone, not an exact guaranteed floor.'],
+    ['Resistance','Resistance is an area where price has previously faced selling interest or slowed its rise. It can be broken when market conditions change.'],
+    ['Market structure','Trends are often studied through sequences of highs and lows. Chart levels can be subjective and different people may mark different zones.']
+   ],
+   points:['Support is a potential area of buying interest.','Resistance is a potential area of selling interest.','Neither level guarantees a reversal.'],
+   question:'What is resistance commonly understood as?',
+   options:['An area where rising price may face selling interest','A guaranteed price ceiling','A trading account limit'],
+   answer:0,
+   explain:'Correct. Resistance is an area where price has previously faced selling pressure, but it can be broken.'
+  },
+  {
+   title:'Risk Management', icon:'🛡️', level:'IMPORTANT', time:'7 MIN',
+   intro:'Learn why understanding uncertainty and potential losses matters.',
+   body:[
+    ['Risk and uncertainty','Every financial market involves uncertainty. A market view can be incorrect, even when research has been done carefully.'],
+    ['Stop Loss and Take Profit','A Stop Loss is an instruction intended to limit a loss. A Take Profit is an instruction intended to close at a specified profit level. Execution can differ due to market conditions.'],
+    ['Risk and reward','Risk/reward compares a possible loss with a possible gain. It is a planning concept, not a guarantee that a target will be reached.']
+   ],
+   points:['There is no risk-free market activity.','Stop Loss orders may not execute at the exact requested price.','Never assume a possible profit is guaranteed.'],
+   question:'What is the main purpose of a Stop Loss?',
+   options:['To help limit potential loss','To guarantee a profit','To predict the next candle'],
+   answer:0,
+   explain:'Correct. A Stop Loss is designed to help limit potential loss, although execution is not guaranteed at an exact price.'
+  },
+  {
+   title:'Technical Indicators', icon:'📈', level:'INTERMEDIATE', time:'6 MIN',
+   intro:'Get familiar with popular tools used to analyse historical price data.',
+   body:[
+    ['Moving Average (MA)','A Moving Average smooths price data over a selected period. It can help describe the general direction of historical prices.'],
+    ['Relative Strength Index (RSI)','RSI is a momentum indicator commonly displayed on a scale from 0 to 100. It describes recent momentum, not a guaranteed future move.'],
+    ['MACD','Moving Average Convergence Divergence compares moving averages to study momentum and trend characteristics. Like other indicators, it can produce misleading signals.']
+   ],
+   points:['Indicators are calculated from market data.','RSI is commonly displayed from 0 to 100.','No indicator predicts every market move.'],
+   question:'What does RSI commonly measure?',
+   options:['Momentum','Account deposits','Internet speed'],
+   answer:0,
+   explain:'Correct. RSI is a momentum indicator calculated from recent price changes.'
+  },
+  {
+   title:'Trading Psychology & News', icon:'🧠', level:'IMPORTANT', time:'6 MIN',
+   intro:'Explore the role of emotions, discipline and economic announcements.',
+   body:[
+    ['Trading psychology','Emotions such as excitement, fear and frustration can affect decision-making. Learning to recognise emotions is part of understanding market behaviour.'],
+    ['Economic news','Inflation reports, employment data and central-bank announcements can influence currencies and gold. Actual market reactions may differ from expectations.'],
+    ['Reliable information','Check publication dates, original sources and the wider context before interpreting a headline. Avoid treating social-media claims as confirmed facts.']
+   ],
+   points:['Emotions can affect judgement.','Economic announcements may increase uncertainty.','Verify information using reliable sources.'],
+   question:'Why should economic news be checked carefully?',
+   options:['Because headlines can lack context','Because every headline predicts price','Because news never affects markets'],
+   answer:0,
+   explain:'Correct. Headlines can be incomplete or misleading, so checking the source and context matters.'
+  }
+ ];
+
+ const academyList = document.getElementById('academy-list');
+ const academyDetail = document.getElementById('academy-detail');
+ const academyStoreKey = 'gph-academy-completed-v1';
+ let academyCompleted = [];
+ try {
+  const saved = JSON.parse(localStorage.getItem(academyStoreKey) || '[]');
+  if(Array.isArray(saved)) academyCompleted = saved.filter(n => Number.isInteger(n) && n >= 0 && n < academyLessons.length);
+ } catch(e) {}
+
+ const academyStyle = document.createElement('style');
+ academyStyle.textContent = `
+  .academy-head{margin-bottom:19px}
+  .academy-tag{display:inline-block;padding:6px 10px;border-radius:20px;background:#dff2e4;color:#17633e;font-size:9px;font-weight:900;letter-spacing:1.4px}
+  .academy-head h2{margin:12px 0 5px!important}
+  .academy-head>p{margin:0 0 17px}
+  .academy-progress{padding:14px;border-radius:16px;background:linear-gradient(140deg,#eaf6e9,#f8fbf2);border:1px solid #cfe7d2}
+  .academy-progress-top{display:flex;justify-content:space-between;gap:8px;font-size:10px;color:#285b3c}
+  .academy-progress-top strong{white-space:nowrap}
+  .academy-track{height:7px;background:#d4e5d5;border-radius:20px;margin-top:11px;overflow:hidden}
+  .academy-track span{display:block;width:0;height:100%;border-radius:20px;background:linear-gradient(90deg,#278451,#82c99b);transition:width .25s}
+  .academy-card{display:flex;align-items:center;gap:12px;padding:14px;margin:10px 0;border-radius:17px;background:linear-gradient(145deg,#ffffffed,#eaf5e9);border:1px solid #ffffff;box-shadow:0 7px 20px #245b5710;color:var(--ink);text-align:left;width:100%;cursor:pointer}
+  .academy-card:active{transform:scale(.99)}
+  .academy-icon{width:43px;height:43px;flex-shrink:0;display:grid;place-items:center;border-radius:14px;background:#e0f1e2;font-size:21px}
+  .academy-card-info{flex:1;min-width:0}
+  .academy-card-info b{display:block;font-size:12px}
+  .academy-card-info small{display:block;color:#718477;font-size:9px;margin-top:5px}
+  .academy-card-side{font-size:17px;color:#378052}
+  .academy-done{font-size:9px;color:#247a48;font-weight:900}
+  .academy-detail-top{display:flex;align-items:center;gap:10px;margin-bottom:17px}
+  .academy-back{border:1px solid #cfe2d1;background:#edf6ed;color:#28643e;border-radius:11px;padding:9px 12px;font-weight:800}
+  .academy-detail h3{font-size:19px;margin:8px 0}
+  .academy-detail .academy-intro{font-size:12px;color:var(--muted);line-height:1.7}
+  .academy-topic{padding:13px;margin:12px 0;border-radius:15px;background:#f0f7ef;border:1px solid #dfecdc}
+  .academy-topic b{font-size:12px;color:#245b39}
+  .academy-topic p{font-size:12px;line-height:1.75;margin:7px 0 0}
+  .academy-points{padding:14px 15px;border-radius:15px;background:#e8f3e7}
+  .academy-points b{font-size:12px;color:#245b39}
+  .academy-points li{font-size:11px;line-height:1.7;margin:5px 0;color:#46624d}
+  .academy-quiz{margin-top:17px;padding:15px;border-radius:16px;background:#f8faf4;border:1px solid #dce9d9}
+  .academy-quiz h4{font-size:13px;margin:0 0 12px}
+  .academy-answer{display:block;width:100%;text-align:left;padding:11px;margin:7px 0;border:1px solid #d8e7d8;border-radius:11px;background:white;color:#31533b;font-size:11px}
+  .academy-answer:disabled{opacity:1}
+  .academy-feedback{font-size:11px;line-height:1.6;margin-top:10px}
+  .academy-finish{width:100%;padding:12px;margin-top:12px;border:0;border-radius:12px;background:linear-gradient(120deg,#176b43,#31935c);color:white;font-weight:800}
+  .academy-disclaimer{margin-top:18px;font-size:10px!important;line-height:1.7!important;color:#78877a!important}
+ `;
+ document.head.appendChild(academyStyle);
+
+ function academySave(){
+  try{localStorage.setItem(academyStoreKey,JSON.stringify(academyCompleted));}catch(e){}
+ }
+ function academyRender(){
+  if(!academyList)return;
+  const count=academyCompleted.length;
+  const countEl=document.getElementById('academy-count');
+  const bar=document.getElementById('academy-bar');
+  if(countEl)countEl.textContent=count+' / 6 Completed';
+  if(bar)bar.style.width=(count/6*100)+'%';
+  academyList.innerHTML=academyLessons.map((lesson,i)=>`
+   <button class="academy-card" type="button" data-academy-open="${i}">
+    <span class="academy-icon">${lesson.icon}</span>
+    <span class="academy-card-info"><b>${i+1}. ${lesson.title}</b><small>${lesson.level} · ${lesson.time}</small></span>
+    <span class="academy-card-side">${academyCompleted.includes(i)?'<span class="academy-done">✓ DONE</span>':'›'}</span>
+   </button>`).join('');
+ }
+ function academyOpen(index){
+  const lesson=academyLessons[index];
+  if(!lesson||!academyDetail)return;
+  academyList.hidden=true;
+  academyDetail.hidden=false;
+  academyDetail.innerHTML=`
+   <div class="academy-detail-top"><button class="academy-back" type="button" data-academy-back>← Back</button><span class="academy-tag">LESSON ${index+1} OF 6</span></div>
+   <div class="academy-detail">
+    <div class="academy-icon">${lesson.icon}</div>
+    <h3>${lesson.title}</h3>
+    <p class="academy-intro">${lesson.intro}</p>
+    ${lesson.body.map(topic=>`<div class="academy-topic"><b>${topic[0]}</b><p>${topic[1]}</p></div>`).join('')}
+    <div class="academy-points"><b>Key Takeaways</b><ul>${lesson.points.map(point=>`<li>${point}</li>`).join('')}</ul></div>
+    <div class="academy-quiz"><h4>Quick Knowledge Check</h4><p style="font-size:12px">${lesson.question}</p>
+     ${lesson.options.map((option,i)=>`<button class="academy-answer" type="button" data-academy-answer="${i}">${String.fromCharCode(65+i)}. ${option}</button>`).join('')}
+     <div class="academy-feedback" id="academy-feedback" aria-live="polite"></div>
+     <button class="academy-finish" id="academy-finish" type="button" hidden>Complete Lesson ✓</button>
+    </div>
+   </div>`;
+  academyDetail.dataset.lesson=String(index);
+ }
+ function academyBack(){
+  if(!academyDetail||!academyList)return;
+  academyDetail.hidden=true;
+  academyDetail.innerHTML='';
+  academyList.hidden=false;
+  academyRender();
+ }
+ if(academyList){
+  academyList.addEventListener('click',e=>{
+   const button=e.target.closest('[data-academy-open]');
+   if(button)academyOpen(Number(button.dataset.academyOpen));
+  });
+ }
+ if(academyDetail){
+  academyDetail.addEventListener('click',e=>{
+   if(e.target.closest('[data-academy-back]')){academyBack();return;}
+   const index=Number(academyDetail.dataset.lesson);
+   const lesson=academyLessons[index];
+   if(!lesson)return;
+   const answerButton=e.target.closest('[data-academy-answer]');
+   if(answerButton){
+    const selected=Number(answerButton.dataset.academyAnswer);
+    const feedback=document.getElementById('academy-feedback');
+    const finish=document.getElementById('academy-finish');
+    if(selected===lesson.answer){
+     feedback.textContent=lesson.explain;
+     feedback.style.color='#247a48';
+     academyDetail.querySelectorAll('[data-academy-answer]').forEach(b=>b.disabled=true);
+     if(finish)finish.hidden=false;
+    }else{
+     feedback.textContent='Not quite. Review the lesson and try again.';
+     feedback.style.color='#a45b31';
+    }
+   }
+   if(e.target.closest('#academy-finish')){
+    if(!academyCompleted.includes(index))academyCompleted.push(index);
+    academySave();
+    academyBack();
+   }
+  });
+ }
+ academyRender();
+
+ const marketSymbols=[
+  ['XAUUSD','Gold','🥇'],
+  ['XAGUSD','Silver','🥈'],
+  ['BTCUSD','Bitcoin','₿'],
+  ['AUDNZD','AUD / NZD','🇦🇺'],
+  ['EURUSD','EUR / USD','€'],
+  ['GBPUSD','GBP / USD','£'],
+  ['USDJPY','USD / JPY','¥'],
+  ['AUDUSD','AUD / USD','🇦🇺'],
+  ['USDCAD','USD / CAD','C$'],
+  ['USDCHF','USD / CHF','Fr'],
+  ['NZDUSD','NZD / USD','🇳🇿']
+ ];
+
+ const gphFlagCodes={AUD:'au',NZD:'nz',EUR:'eu',USD:'us',GBP:'gb',JPY:'jp',CAD:'ca',CHF:'ch'};
+ function gphMarketIcon(symbol,oldIcon){
+  if(symbol==='BTCUSD'){
+    return '<span class="asset-coin bitcoin-coin"><b>₿</b></span>';
+  }
+  if(symbol==='XAUUSD'){
+    return '<span class="asset-coin gold-coin"><b>Au</b></span>';
+  }
+  if(symbol==='XAGUSD'){
+    return '<span class="asset-coin silver-coin"><b>Ag</b></span>';
+  }
+  const a=symbol.slice(0,3),b=symbol.slice(3,6);
+  const flag=c=>`<img src="https://flagcdn.com/w40/${gphFlagCodes[c]||'un'}.png" alt="${c}" loading="lazy">`;
+  return `<span class="flag-pair">${flag(a)}${flag(b)}</span>`;
+}
+function priceText(value){
+  if(typeof value!=='number'||!Number.isFinite(value))return 'Unavailable';
+  const digits=value>=1000?2:value>=100?3:value>=1?5:6;
+  return value.toLocaleString('en-US',{minimumFractionDigits:digits,maximumFractionDigits:digits});
+ }
+
+function renderMarket(data){
+  const featured=document.getElementById('market-featured');
+
+  function makeMarketCard(item,isFeatured=false){
+    const [symbol,name,icon]=item;
+    const q=data&&data[symbol];
+    const hasPrice=q&&typeof q.mid==='number'&&Number.isFinite(q.mid);
+    const change=hasPrice?Number(q.dayDiffPercent)||0:0;
+    const direction=change>0?'up':change<0?'down':'flat';
+    const arrow=change>0?'▲':change<0?'▼':'•';
+    const price=hasPrice?priceText(q.mid):'—';
+    const changeText=hasPrice
+      ?`${arrow} ${change>0?'+':''}${change.toFixed(2)}%`
+      :'Quote unavailable';
+
+    return `<article class="market-card ${isFeatured?'featured-gold':''}">
+      <div class="market-card-head">
+        <div class="market-icon">${gphMarketIcon(symbol,icon)}</div>
+        <div class="market-identity">
+          <div class="market-symbol">${symbol}</div>
+          <div class="market-name">${name}</div>
+        </div>
+        ${isFeatured?'<span class="featured-tag">GOLD</span>':''}
+      </div>
+      <div class="market-price">${price}</div>
+      <div class="market-bottom">
+        <span class="market-change ${direction}">${changeText}</span>
+        <span class="market-unit">${hasPrice?'USD':' '}</span>
+      </div>
+    </article>`;
+  }
+
+  const gold=marketSymbols.find(x=>x[0]==='XAUUSD');
+  const others=marketSymbols.filter(x=>x[0]!=='XAUUSD');
+
+  if(featured){
+    featured.innerHTML=gold?makeMarketCard(gold,true):'';
+  }
+  if(marketGrid) marketGrid.innerHTML=others.map(x=>makeMarketCard(x)).join('');
+  lastPrices=data||{};
+}
+
+async function loadMarkets(){
+  if(refreshIcon) refreshIcon.classList.add('busy');
+  try{
+   const url=new URL(quoteUrl);
+   marketSymbols.forEach(([symbol])=>url.searchParams.append('symbols',symbol));
+   const response=await fetch(url.toString(),{method:'GET',cache:'no-store'});
+   if(!response.ok)throw new Error('Market feed HTTP '+response.status);
+   const data=await response.json();
+   renderMarket(data);
+   if(marketStatus) marketStatus.innerHTML='<span class="status-dot"></span><span>Quotes updated</span>';
+   if(marketUpdated) marketUpdated.textContent='Last update: '+new Date().toLocaleTimeString();
+  }catch(error){
+   if(marketStatus) marketStatus.innerHTML='<span class="status-dot" style="background:#c13c38"></span><span>Market feed temporarily unavailable</span>';
+   if(marketUpdated) marketUpdated.textContent='Could not refresh quotes. Try again shortly.';
+   if(!lastPrices||!Object.keys(lastPrices).length){
+    if(marketGrid) marketGrid.innerHTML='<div class="market-loading">Unable to load market quotes. Tap refresh to retry.</div>';
+   }
+  }finally{
+   if(refreshIcon) refreshIcon.classList.remove('busy');
+  }
+ }
+ if(refreshIcon) refreshIcon.addEventListener('click',loadMarkets);
+ loadMarkets();
+ setInterval(loadMarkets,15000);
+
+ if(tg&&tg.BackButton){
+  tg.BackButton.show();
+  tg.BackButton.onClick(()=>{
+   if(drawer.classList.contains('open'))closeDrawer();
+   else show('market');
+  });
+ }
 })();
 </script>
+
 </body>
 </html>
