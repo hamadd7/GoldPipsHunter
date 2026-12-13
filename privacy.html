@@ -347,25 +347,75 @@ footer{
 @media(prefers-reduced-motion:reduce){
   *{scroll-behavior:auto!important;transition:none!important}
 }
+
+/* GPH MATCHING HEADER AND DRAWER */
+body{padding-top:88px!important;color:#111!important}
+body *{font-family:Inter,"Trebuchet MS",Arial,sans-serif}
+.gph-header{position:fixed!important;top:max(9px,env(safe-area-inset-top))!important;left:50%!important;transform:translateX(-50%)!important;width:min(760px,calc(100% - 24px))!important;margin:0!important;z-index:1000!important;padding:9px 12px!important;display:flex!important;align-items:center!important;gap:12px!important;background:linear-gradient(130deg,#ffffffed,#e4f3e8e8)!important;border:1px solid white!important;border-radius:21px!important;box-shadow:0 10px 35px #176b4926!important}
+.gph-header .menu-btn{width:43px;height:43px;flex:0 0 43px;border:1px solid white;border-radius:15px;background:linear-gradient(145deg,#fff,#e4f1e5);color:#111}
+.gph-header .menu-btn svg{width:22px;height:22px;fill:none;stroke:#176b49;stroke-width:2;stroke-linecap:round}
+.gph-header .brand{display:flex;align-items:center;gap:9px;flex:1;min-width:0}
+.gph-header .logo{width:48px;height:48px;min-width:48px;border-radius:50%;overflow:hidden;padding:2px;background:#fff;border:2px solid #a9d9b5}
+.gph-header .logo img{width:100%;height:100%;object-fit:cover}
+.gph-header .brand b{font-size:10px;color:#111}
+.gph-header .brand small{display:block;margin-top:4px;color:#111;font-size:7px;letter-spacing:1.5px}
+.gph-header .header-side{margin-left:auto}
+.gph-header .live-pill{display:inline-flex;align-items:center;gap:7px;padding:9px 12px;border:1px solid white;border-radius:30px;background:linear-gradient(135deg,#fff,#e4f1e5);color:#111;font-size:11px;font-weight:950}
+.gph-header .live-pill i{width:8px;height:8px;border-radius:50%;background:#20a45b}
+.drawer-overlay{position:fixed;inset:0;background:#071d13a0;backdrop-filter:blur(7px);z-index:1100;opacity:0;visibility:hidden;transition:.25s}
+.drawer-overlay.open{opacity:1;visibility:visible}
+.drawer{position:fixed;z-index:1101;left:0;top:0;bottom:0;width:min(320px,86vw);padding:17px 14px;background:linear-gradient(155deg,#fbfffaf7,#e2f3e8f5);border-right:1px solid white;box-shadow:18px 0 55px #092d1d38;transform:translateX(-105%);transition:transform .28s;display:flex;flex-direction:column;overflow:hidden}
+.drawer.open{transform:translateX(0)}
+.drawer-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;padding:5px 4px 16px;border-bottom:1px solid #176b4920}
+.drawer-brand{display:flex;align-items:center;gap:12px}
+.drawer-brand img{width:57px;height:57px;object-fit:cover;border-radius:50%;border:2px solid #a8d9b4;background:white}
+.drawer-brand b{display:block;color:#111;font-size:12px}
+.drawer-brand small{display:block;color:#111;font-size:9px;margin-top:5px}
+.drawer-close{width:39px;height:39px;border:1px solid white;border-radius:12px;background:linear-gradient(145deg,#fff,#dcefe2);color:#111;font-size:23px}
+.drawer-scroll{flex:1;overflow-y:auto;padding:3px}
+.drawer-label{margin:13px 10px 8px;color:#111;font-size:9px;font-weight:900;letter-spacing:1.8px}
+.drawer-item{display:flex;align-items:center;gap:13px;min-height:45px;margin:3px 0;padding:10px 12px;border:1px solid transparent;border-radius:15px;text-decoration:none;color:#111!important;font-size:12px;font-weight:850}
+.drawer-item span:first-child{width:28px;height:28px;display:grid;place-items:center;border-radius:10px;background:#ffffffa8}
+.drawer-item.active{background:linear-gradient(110deg,#fff,#d9f0df);border-color:white}
+.drawer-foot{margin-top:10px;padding:13px;border-radius:16px;background:#ffffffd9;border:1px solid white;color:#111;font-size:10px;line-height:1.7}
+@media(max-width:380px){.gph-header .brand b{font-size:8px}}
+
 </style>
 </head>
 
 <body>
-<header class="site-header">
-  <div class="brand">
-    <div class="logo-wrap">
-      <span class="logo-fallback">GPH</span>
-      <img src="https://i.ibb.co/6Vqvtr9/ebe40054-43b6-435e-b028-5f66c3e931c7-1.webp"
-           alt="Gold Pips Hunter logo"
-           onerror="this.style.display='none'">
-    </div>
-    <div>
-      <div class="brand-name">𝗚𝗢𝗟𝗗 𝗣𝗜𝗣𝗦 𝗛𝗨𝗡𝗧𝗘𝗥</div>
-      <span class="brand-sub">GOLD · MARKETS · COMMUNITY</span>
-    </div>
-  </div>
-  <div class="header-pill">● PRIVACY CENTER</div>
+
+<header class="glass wrap gph-header">
+ <button class="menu-btn" id="menu-open" type="button" aria-label="Open menu">
+  <svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+ </button>
+ <div class="brand">
+  <div class="logo"><img src="assets/gph-logo.webp" alt="GPH Logo"></div>
+  <div><b>𝗚𝗢𝗟𝗗 𝗣𝗜𝗣𝗦 𝗛𝗨𝗡𝗧𝗘𝗥</b><small>GOLD · MARKETS · COMMUNITY</small></div>
+ </div>
+ <div class="header-side"><span class="live-pill"><i></i>Live</span></div>
 </header>
+<div class="drawer-overlay" id="drawer-overlay"></div>
+<aside class="drawer" id="drawer">
+ <div class="drawer-top">
+  <div class="drawer-brand"><img src="assets/gph-logo.webp" alt="GPH Logo">
+   <div><b>GOLD PIPS HUNTER</b><small>GPH ECOSYSTEM</small></div>
+  </div>
+  <button class="drawer-close" id="menu-close" type="button">×</button>
+ </div>
+ <div class="drawer-scroll">
+  <div class="drawer-label">MAIN MENU</div>
+  <a class="drawer-item" href="miniapp.html"><span>◈</span>Market Info</a>
+  <a class="drawer-item" href="premium.html"><span>◇</span>Premium</a>
+  <a class="drawer-item" href="miniapp.html"><span>✦</span>About GPH</a>
+  <a class="drawer-item" href="https://t.me/Primee_Fx7"><span>✉</span>Support</a>
+  <div class="drawer-label">INFORMATION</div>
+  <a class="drawer-item active" href="privacy.html"><span>◇</span>Privacy Policy</a>
+  <a class="drawer-item " href="terms.html"><span>▣</span>Terms &amp; Conditions</a>
+ </div>
+ <div class="drawer-foot">GPH provides general information and educational content. Always make informed and responsible decisions.</div>
+</aside>
+
 
 <div class="page-width">
   <div class="hero">
@@ -527,5 +577,21 @@ footer{
   </p>
   <div class="footer-line"></div>
 </footer>
+
+<script>
+(()=>{
+ const d=document.getElementById('drawer');
+ const o=document.getElementById('drawer-overlay');
+ const b=document.getElementById('menu-open');
+ const c=document.getElementById('menu-close');
+ if(!d||!o||!b||!c)return;
+ const shut=()=>{d.classList.remove('open');o.classList.remove('open')};
+ b.addEventListener('click',()=>{d.classList.add('open');o.classList.add('open')});
+ c.addEventListener('click',shut);
+ o.addEventListener('click',shut);
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
+})();
+</script>
+
 </body>
 </html>
