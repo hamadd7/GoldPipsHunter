@@ -595,8 +595,8 @@ body{padding-top:0!important}
  <button class="drawer-item" data-page="about"><span>✦</span>About GPH</button>
  <button class="drawer-item" data-page="support"><span>✉</span>Support</button>
  <div class="drawer-label">INFORMATION</div>
- <button class="drawer-item" data-link="https://hamadd7.github.io/GoldPipsHunter/privacy.html"><span>◇</span>Privacy Policy</button>
- <button class="drawer-item" data-link="https://hamadd7.github.io/GoldPipsHunter/terms.html"><span>▣</span>Terms & Conditions</button>
+ <button class="drawer-item" data-link="privacy.html"><span>◇</span>Privacy Policy</button>
+ <button class="drawer-item" data-link="terms.html"><span>▣</span>Terms & Conditions</button>
  </div>
  <div class="drawer-foot">GPH provides general information and educational content. Always make informed and responsible decisions.</div>
 </aside>
@@ -752,9 +752,9 @@ function openDrawer(){
   show(b.dataset.page);
  }));
  document.querySelectorAll('[data-link]').forEach(b=>b.addEventListener('click',()=>{
-  const url=b.dataset.link;
-  if(tg)tg.openLink(url);else window.open(url,'_blank','noopener');
+  const page=b.dataset.link;
   closeDrawer();
+  window.location.href=page;
  }));
  document.getElementById('support-link').addEventListener('click',()=>{
   const url='https://t.me/Primee_Fx7';
