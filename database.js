@@ -1,0 +1,85 @@
+const { Pool } = require("pg");
+
+if (!process.env.DATABASE_URL) {
+  throw new Error("DATABASE_URL is missing. Check EthioDeploy PostgreSQL attachment.");
+}
+
+const pool = new Pool({
+  connectionString: process.env.DATABASE_URL,
+  max: 5,
+  idleTimeoutMillis: 30000,
+  connectionTimeoutMillis: 10000
+});
+
+pool.on("error", err => {
+  console.error("[DATABASE] Pool error:", err.message);
+});
+
+async function initDatabase() {
+  const client = await pool.connect();
+
+  try {
+    await client.query("SELECT 1");
+
+    await client.query(`
+      CREATE TABLE IF NOT EXISTS gph_advertisers (
+        telegram_user_id BIGINT PRIMARY KEY,
+        username TEXT,
+        display_name TEXT NOT NULL DEFAULT '',
+        is_active BOOLEAN NOT NULL DEFAULT TRUE,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+
+      CREATE TABLE IF NOT EXISTS gph_ad_campaigns (
+        id BIGSERIAL PRIMARY KEY,
+        advertiser_user_id BIGINT NOT NULL
+          REFERENCES gph_advertisers(telegram_user_id)
+          ON DELETE CASCADE,
+        ad_text TEXT NOT NULL
+          CHECK (char_length(trim(ad_text)) BETWEEN 1 AND 3000),
+        status TEXT NOT NULL DEFAULT 'draft'
+          CHECK (status IN ('draft', 'active', 'paused', 'rejected')),
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+
+      CREATE TABLE IF NOT EXISTS gph_public_groups (
+        chat_id BIGINT PRIMARY KEY,
+        title TEXT NOT NULL DEFAULT '',
+        username TEXT,
+        added_by BIGINT,
+        is_approved BOOLEAN NOT NULL DEFAULT FALSE,
+        last_ad_at TIMESTAMPTZ,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+
+      CREATE TABLE IF NOT EXISTS gph_ad_deliveries (
+        id BIGSERIAL PRIMARY KEY,
+        campaign_id BIGINT REFERENCES gph_ad_campaigns(id)
+          ON DELETE SET NULL,
+        group_chat_id BIGINT REFERENCES gph_public_groups(chat_id)
+          ON DELETE SET NULL,
+        status TEXT NOT NULL
+          CHECK (status IN ('sent', 'failed')),
+        error_message TEXT,
+        sent_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+
+      CREATE INDEX IF NOT EXISTS gph_campaign_status_idx
+        ON gph_ad_campaigns(status);
+
+      CREATE INDEX IF NOT EXISTS gph_group_schedule_idx
+        ON gph_public_groups(is_approved, last_ad_at);
+
+      CREATE INDEX IF NOT EXISTS gph_delivery_time_idx
+        ON gph_ad_deliveries(sent_at);
+    `);
+
+    console.log("[DATABASE] PostgreSQL connected.");
+    console.log("[DATABASE] Advertising tables ready.");
+  } finally {
+    client.release();
+  }
+}
+
+module.exports = { pool, initDatabase };

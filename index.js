@@ -1,6 +1,7 @@
 const { Telegraf, Markup } = require("telegraf");
 const fs = require("fs");
 const http = require("http");
+const { initDatabase } = require("./database");
 
 const token = process.env.BOT_TOKEN;
 const ADMIN_ID = String(process.env.ADMIN_ID || "");
@@ -578,7 +579,7 @@ setInterval(() => {
 
 bot.catch(err => console.error("Bot error:", err));
 
-bot.launch().then(async () => {
+initDatabase().then(() => bot.launch()).then(async () => {
   console.log("GOLD PIPS HUNTER online.");
 
   const publicCommands = [
