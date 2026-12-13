@@ -623,6 +623,30 @@ header.glass.wrap #menu-open{
 }
 body{padding-top:105px!important}
 
+
+/* POLICY PAGE OWN HEADER AND DRAWER */
+body.policy-active > header.glass.wrap,
+body.policy-active > #drawer-overlay,
+body.policy-active > #drawer{display:none!important}
+.policy-page .policy-header{
+ display:flex!important;position:fixed!important;
+ top:max(9px,env(safe-area-inset-top))!important;
+ left:50%!important;right:auto!important;
+ transform:translateX(-50%)!important;
+ width:min(760px,calc(100% - 24px))!important;
+ margin:0!important;z-index:10000!important;
+ visibility:visible!important;opacity:1!important;
+}
+.policy-page .policy-menu-open{display:flex!important;visibility:visible!important}
+.policy-page .policy-drawer-overlay{position:fixed!important;inset:0!important;z-index:10001!important}
+.policy-page .policy-drawer{
+ position:fixed!important;inset:0 auto 0 0!important;
+ height:100vh!important;height:100dvh!important;
+ max-height:100dvh!important;z-index:10002!important;
+}
+.policy-page .policy-drawer:not(.open){transform:translateX(-105%)!important}
+.policy-page .policy-drawer.open{transform:translateX(0)!important}
+
 </style>
 </head>
 <body>
@@ -758,6 +782,38 @@ body{padding-top:105px!important}
  </section>
 
 <section class="glass page policy-page" id="page-privacy">
+  <header class="glass wrap policy-header">
+   <button class="menu-btn policy-menu-open" type="button" aria-label="Open menu">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+   </button>
+   <div class="brand">
+    <div class="logo"><img src="assets/gph-logo.webp" alt="GPH Logo"></div>
+    <div><b>𝗚𝗢𝗟𝗗 𝗣𝗜𝗣𝗦 𝗛𝗨𝗡𝗧𝗘𝗥</b><small>GOLD · MARKETS · COMMUNITY</small></div>
+   </div>
+   <div class="header-side"><span class="live-pill"><i></i>Live</span></div>
+  </header>
+  <div class="drawer-overlay policy-drawer-overlay"></div>
+  <aside class="drawer policy-drawer" aria-label="Main navigation">
+   <div class="drawer-top">
+    <div class="drawer-brand">
+     <img src="assets/gph-logo.webp" alt="GPH Logo">
+     <div><b>GOLD PIPS HUNTER</b><small>GPH ECOSYSTEM</small></div>
+    </div>
+    <button class="drawer-close policy-menu-close" type="button" aria-label="Close menu">×</button>
+   </div>
+   <div class="drawer-scroll">
+    <div class="drawer-label">MAIN MENU</div>
+    <button class="drawer-item" data-page="market"><span>◈</span>Market Info</button>
+    <button class="drawer-item" data-page="premium"><span>◇</span>Premium</button>
+    <button class="drawer-item" data-page="about"><span>✦</span>About GPH</button>
+    <button class="drawer-item" data-page="support"><span>✉</span>Support</button>
+    <div class="drawer-label">INFORMATION</div>
+    <button class="drawer-item active" data-page="privacy"><span>◇</span>Privacy Policy</button>
+    <button class="drawer-item " data-page="terms"><span>▣</span>Terms &amp; Conditions</button>
+   </div>
+   <div class="drawer-foot">GPH provides general information and educational content. Always make informed and responsible decisions.</div>
+  </aside>
+
   <div class="kicker">GPH / INFORMATION CENTER</div>
   <h2>Privacy Policy</h2>
   <p class="policy-intro">A clear overview of how information may be handled when you interact with Gold Pips Hunter and its Telegram services.</p>
@@ -870,6 +926,38 @@ body{padding-top:105px!important}
 </section>
 
 <section class="glass page policy-page" id="page-terms">
+  <header class="glass wrap policy-header">
+   <button class="menu-btn policy-menu-open" type="button" aria-label="Open menu">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+   </button>
+   <div class="brand">
+    <div class="logo"><img src="assets/gph-logo.webp" alt="GPH Logo"></div>
+    <div><b>𝗚𝗢𝗟𝗗 𝗣𝗜𝗣𝗦 𝗛𝗨𝗡𝗧𝗘𝗥</b><small>GOLD · MARKETS · COMMUNITY</small></div>
+   </div>
+   <div class="header-side"><span class="live-pill"><i></i>Live</span></div>
+  </header>
+  <div class="drawer-overlay policy-drawer-overlay"></div>
+  <aside class="drawer policy-drawer" aria-label="Main navigation">
+   <div class="drawer-top">
+    <div class="drawer-brand">
+     <img src="assets/gph-logo.webp" alt="GPH Logo">
+     <div><b>GOLD PIPS HUNTER</b><small>GPH ECOSYSTEM</small></div>
+    </div>
+    <button class="drawer-close policy-menu-close" type="button" aria-label="Close menu">×</button>
+   </div>
+   <div class="drawer-scroll">
+    <div class="drawer-label">MAIN MENU</div>
+    <button class="drawer-item" data-page="market"><span>◈</span>Market Info</button>
+    <button class="drawer-item" data-page="premium"><span>◇</span>Premium</button>
+    <button class="drawer-item" data-page="about"><span>✦</span>About GPH</button>
+    <button class="drawer-item" data-page="support"><span>✉</span>Support</button>
+    <div class="drawer-label">INFORMATION</div>
+    <button class="drawer-item " data-page="privacy"><span>◇</span>Privacy Policy</button>
+    <button class="drawer-item active" data-page="terms"><span>▣</span>Terms &amp; Conditions</button>
+   </div>
+   <div class="drawer-foot">GPH provides general information and educational content. Always make informed and responsible decisions.</div>
+  </aside>
+
   <div class="kicker">GPH / INFORMATION CENTER</div>
   <h2>Terms &amp; Conditions</h2>
   <p class="policy-intro">Please review these Terms & Conditions before using Gold Pips Hunter services.</p>
@@ -1020,7 +1108,10 @@ function openDrawer(){
 }
  function show(id){
 
-  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+id));
+  document.body.classList.toggle('policy-active',id==='privacy'||id==='terms');
+  document.querySelectorAll('.policy-drawer.open').forEach(d=>d.classList.remove('open'));
+  document.querySelectorAll('.policy-drawer-overlay.open').forEach(o=>o.classList.remove('open'));
+document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+id));
   document.querySelectorAll('.home-panel').forEach(p=>p.classList.toggle('active',p.id==='page-'+id));
   document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===id));
   closeDrawer();
@@ -1029,7 +1120,20 @@ function openDrawer(){
  openBtn.addEventListener('click',openDrawer);
  closeBtn.addEventListener('click',closeDrawer);
  overlay.addEventListener('click',closeDrawer);
- document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>{
+ 
+document.querySelectorAll('.policy-menu-open').forEach(btn=>{
+ const page=btn.closest('.policy-page');
+ const drawer=page.querySelector('.policy-drawer');
+ const shade=page.querySelector('.policy-drawer-overlay');
+ const close=page.querySelector('.policy-menu-close');
+ const open=()=>{drawer.classList.add('open');shade.classList.add('open');};
+ const shut=()=>{drawer.classList.remove('open');shade.classList.remove('open');};
+ btn.addEventListener('click',open);
+ close.addEventListener('click',shut);
+ shade.addEventListener('click',shut);
+});
+
+document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>{
   if(b.dataset.page==='premium'){
     closeDrawer();
     window.location.href='premium.html';
