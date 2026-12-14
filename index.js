@@ -52,13 +52,16 @@ const WEB_APP_URL =
 const publicFiles = {
   "/miniapp.html": "miniapp.html",
   "/premium.html": "premium.html",
+  "/about.html": "about.html",
   "/privacy.html": "privacy.html",
   "/terms.html": "terms.html",
+  "/ads.js": "ads.js",
   "/assets/gph-logo.webp": "assets/gph-logo.webp"
 };
 
 const mimeTypes = {
   ".html": "text/html; charset=utf-8",
+  ".js": "application/javascript; charset=utf-8",
   ".webp": "image/webp"
 };
 
