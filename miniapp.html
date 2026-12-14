@@ -6,7 +6,6 @@
 <meta name="theme-color" content="#f5f7ef">
 <title>GOLD PIPS HUNTER</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="https://adsgram.ai/js/sad.js"></script>
 <style>
 :root{--cream:#f5f7ef;--mint:#e4f1e5;--green:#176b49;--ink:#111811;--muted:#59665d}
 *{box-sizing:border-box}
@@ -1078,7 +1077,6 @@ function openDrawer(){
  window.scrollTo(0,gphDrawerScrollY);
 }
  function show(id){
-  if(window.gphAdsgram)window.gphAdsgram.onPageChange(id);
 
 document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+id));
   document.querySelectorAll('.home-panel').forEach(p=>p.classList.toggle('active',p.id==='page-'+id));
@@ -1453,28 +1451,6 @@ setInterval(loadMarkets,30000);
    else show('market');
   });
  }
-
-
-window.gphAdsgram=(function(){
- const BLOCK_ID="int-65506",COOLDOWN_MS=60000;
- let ctrl=null,busy=false,lastAt=0;
- function getCtrl(){
-  if(ctrl)return ctrl;
-  if(window.Adsgram&&typeof window.Adsgram.init==="function")ctrl=window.Adsgram.init({blockId:BLOCK_ID});
-  return ctrl;
- }
- async function showAd(tag){
-  const now=Date.now();
-  if(busy||(now-lastAt)<COOLDOWN_MS)return false;
-  const c=getCtrl();
-  if(!c||typeof c.show!=="function")return false;
-  busy=true;
-  try{await c.show();lastAt=Date.now();return true;}
-  catch(_){return false;}
-  finally{busy=false;}
- }
- return{showAd:showAd,onPageChange:function(id){if(id&&id!=="market")showAd("page:"+id);}};
-})();
 })();
 </script>
 
