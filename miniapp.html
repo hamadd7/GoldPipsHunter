@@ -1023,6 +1023,63 @@ main.wrap{
 @media(max-width:380px){
   #page-market{margin-top:18px!important}
 }
+
+/* ULTRA LIGHTWEIGHT MODE */
+html {
+  background: #edf5eb !important;
+  scroll-behavior: auto !important;
+}
+body {
+  background: #edf5eb !important;
+  background-image: none !important;
+}
+body:before,
+body:after {
+  display: none !important;
+  content: none !important;
+}
+*, *:before, *:after {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+  filter: none !important;
+  -webkit-filter: none !important;
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+.glass,
+.page,
+.tile,
+.market-card,
+.market-chart,
+.drawer,
+.drawer-foot,
+.drawer-item,
+header.glass.wrap,
+.menu-btn,
+.live-pill {
+  background-image: none !important;
+}
+.glass,
+.page,
+.tile,
+.market-card,
+.market-chart {
+  background-color: #f5faf4 !important;
+}
+header.glass.wrap,
+.drawer {
+  background-color: #edf5eb !important;
+}
+.drawer-overlay {
+  background: #071d1380 !important;
+}
+.market-card.flash {
+  transform: none !important;
+}
+
 </style>
 
 </head>
