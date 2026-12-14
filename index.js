@@ -168,16 +168,7 @@ function mainKeyboard() {
       Markup.button.callback("📚 𝗛𝗘𝗟𝗣", "PAGE:HELP")
     ],
     [
-      Markup.button.url(
-        "💎 𝗕𝗨𝗬 𝗣𝗥𝗘𝗠𝗜𝗨𝗠",
-        "https://t.me/Hamadd_Fx?text=Hey%21%20I%20want%20to%20buy%20Premium%20Membership%20of%20your%20bot."
-      )
-    ],
-    [
       Markup.button.url("📡 𝗢𝗙𝗙𝗜𝗖𝗜𝗔𝗟 𝗖𝗛𝗔𝗡𝗡𝗘𝗟", CHANNEL)
-    ],
-    [
-      Markup.button.url("💬 𝗖𝗢𝗡𝗧𝗔𝗖𝗧", SUPPORT)
     ]
   ]);
 }
@@ -253,10 +244,6 @@ async function showPage(ctx, key) {
 
   if (key === "TERMS") {
     rows.push([Markup.button.url("📄 𝗥𝗘𝗔𝗗 𝗧𝗘𝗥𝗠𝗦", TERMS)]);
-  }
-
-  if (key === "HELP") {
-    rows.push([Markup.button.url("💬 𝗖𝗢𝗡𝗧𝗔𝗖𝗧 𝗦𝗨𝗣𝗣𝗢𝗥𝗧", SUPPORT)]);
   }
 
   rows.push([Markup.button.callback("⬅️ 𝗠𝗔𝗜𝗡 𝗠𝗘𝗡𝗨", "PAGE:HOME")]);
