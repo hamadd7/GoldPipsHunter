@@ -83,6 +83,18 @@ async function initDatabase() {
         confirmed_at TIMESTAMPTZ
       );
 
+      CREATE TABLE IF NOT EXISTS gph_ad_subscriptions (
+        telegram_user_id BIGINT PRIMARY KEY,
+        activated_at TIMESTAMPTZ NOT NULL,
+        expires_at TIMESTAMPTZ NOT NULL,
+        activated_by BIGINT NOT NULL,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        CHECK (expires_at > activated_at)
+      );
+
+      CREATE INDEX IF NOT EXISTS gph_subscription_expiry_idx
+        ON gph_ad_subscriptions(expires_at);
+
       CREATE INDEX IF NOT EXISTS gph_campaign_status_idx
         ON gph_ad_campaigns(status);
 

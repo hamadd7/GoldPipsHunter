@@ -1,7 +1,7 @@
 const { Telegraf, Markup } = require("telegraf");
 const fs = require("fs");
 const http = require("http");
-const { initDatabase } = require("./database");
+const { initDatabase, pool } = require("./database");
 
 const token = process.env.BOT_TOKEN;
 const ADMIN_ID = String(process.env.ADMIN_ID || "");
@@ -13,8 +13,31 @@ if (!token || !ADMIN_ID || !ADMIN_KEY) {
 }
 
 const bot = new Telegraf(token);
+
+bot.use(async (ctx, next) => {
+  const wrap = value => "<b>" + String(value) + "</b>";
+
+  if (typeof ctx.reply === "function") {
+    const original = ctx.reply.bind(ctx);
+    ctx.reply = (text, extra = {}) =>
+      original(wrap(text), { parse_mode: "HTML", ...extra });
+  }
+
+  if (typeof ctx.replyWithHTML === "function") {
+    const original = ctx.replyWithHTML.bind(ctx);
+    ctx.replyWithHTML = (text, extra = {}) =>
+      original(wrap(text), { parse_mode: "HTML", ...extra });
+  }
+
+  if (typeof ctx.editMessageText === "function") {
+    const original = ctx.editMessageText.bind(ctx);
+    ctx.editMessageText = (text, extra = {}) =>
+      original(wrap(text), { parse_mode: "HTML", ...extra });
+  }
+
+  return next();
+});
 const registerAdvertising = require("./advertising");
-registerAdvertising(bot);
 const FILE = "./promo-data.json";
 
 const CHANNEL = "https://t.me/GoldPipsHunter009";
@@ -145,20 +168,20 @@ function escapeHtml(value) {
 function mainKeyboard() {
   return Markup.inlineKeyboard([
     [
-      Markup.button.callback("✨ ABOUT", "PAGE:ABOUT"),
-      Markup.button.callback("📚 HELP", "PAGE:HELP")
+      Markup.button.callback("✨ 𝗔𝗕𝗢𝗨𝗧", "PAGE:ABOUT"),
+      Markup.button.callback("📚 𝗛𝗘𝗟𝗣", "PAGE:HELP")
     ],
     [
       Markup.button.url(
-        "💎 BUY PREMIUM",
-        "https://t.me/Hamadd_Fx?text=Hey%20%F0%9F%91%8B%20I%20Want%20To%20Buy%20Gold%20Pips%20Hunter%20Bot%20Premium"
+        "💎 𝗕𝗨𝗬 𝗣𝗥𝗘𝗠𝗜𝗨𝗠",
+        "https://t.me/Hamadd_Fx?text=Hey%21%20I%20want%20to%20buy%20Premium%20Membership%20of%20your%20bot."
       )
     ],
     [
-      Markup.button.url("📡 OFFICIAL CHANNEL", CHANNEL)
+      Markup.button.url("📡 𝗢𝗙𝗙𝗜𝗖𝗜𝗔𝗟 𝗖𝗛𝗔𝗡𝗡𝗘𝗟", CHANNEL)
     ],
     [
-      Markup.button.url("💬 CONTACT", SUPPORT)
+      Markup.button.url("💬 𝗖𝗢𝗡𝗧𝗔𝗖𝗧", SUPPORT)
     ]
   ]);
 }
@@ -229,18 +252,18 @@ async function showPage(ctx, key) {
   const rows = [];
 
   if (key === "PRIVACY") {
-    rows.push([Markup.button.url("🔐 OPEN PRIVACY POLICY", PRIVACY)]);
+    rows.push([Markup.button.url("🔐 𝗢𝗣𝗘𝗡 𝗣𝗥𝗜𝗩𝗔𝗖𝗬 𝗣𝗢𝗟𝗜𝗖𝗬", PRIVACY)]);
   }
 
   if (key === "TERMS") {
-    rows.push([Markup.button.url("📄 READ TERMS", TERMS)]);
+    rows.push([Markup.button.url("📄 𝗥𝗘𝗔𝗗 𝗧𝗘𝗥𝗠𝗦", TERMS)]);
   }
 
   if (key === "HELP") {
-    rows.push([Markup.button.url("💬 CONTACT SUPPORT", SUPPORT)]);
+    rows.push([Markup.button.url("💬 𝗖𝗢𝗡𝗧𝗔𝗖𝗧 𝗦𝗨𝗣𝗣𝗢𝗥𝗧", SUPPORT)]);
   }
 
-  rows.push([Markup.button.callback("⬅️ MAIN MENU", "PAGE:HOME")]);
+  rows.push([Markup.button.callback("⬅️ 𝗠𝗔𝗜𝗡 𝗠𝗘𝗡𝗨", "PAGE:HOME")]);
 
   return ctx.editMessageText(
     "<b>" + page.title + "</b>\n" +
@@ -260,14 +283,14 @@ async function showPageAsMessage(ctx, key) {
   const rows = [];
 
   if (key === "PRIVACY") {
-    rows.push([Markup.button.url("🔐 OPEN PRIVACY POLICY", PRIVACY)]);
+    rows.push([Markup.button.url("🔐 𝗢𝗣𝗘𝗡 𝗣𝗥𝗜𝗩𝗔𝗖𝗬 𝗣𝗢𝗟𝗜𝗖𝗬", PRIVACY)]);
   }
 
   if (key === "TERMS") {
-    rows.push([Markup.button.url("📄 READ TERMS", TERMS)]);
+    rows.push([Markup.button.url("📄 𝗥𝗘𝗔𝗗 𝗧𝗘𝗥𝗠𝗦", TERMS)]);
   }
 
-  rows.push([Markup.button.callback("⬅️ MAIN MENU", "PAGE:HOME")]);
+  rows.push([Markup.button.callback("⬅️ 𝗠𝗔𝗜𝗡 𝗠𝗘𝗡𝗨", "PAGE:HOME")]);
 
   return ctx.reply(
     "<b>" + page.title + "</b>\n" +
@@ -290,8 +313,8 @@ bot.command("support", ctx => ctx.reply(
   {
     parse_mode: "HTML",
     ...Markup.inlineKeyboard([
-      [Markup.button.url("💬 CONTACT SUPPORT", SUPPORT)],
-      [Markup.button.callback("⬅️ MAIN MENU", "PAGE:HOME")]
+      [Markup.button.url("💬 𝗖𝗢𝗡𝗧𝗔𝗖𝗧 𝗦𝗨𝗣𝗣𝗢𝗥𝗧", SUPPORT)],
+      [Markup.button.callback("⬅️ 𝗠𝗔𝗜𝗡 𝗠𝗘𝗡𝗨", "PAGE:HOME")]
     ])
   }
 ));
@@ -340,11 +363,65 @@ bot.command("unlock", async ctx => {
     {
       parse_mode: "HTML",
       ...Markup.inlineKeyboard([
-        [Markup.button.callback("📊 PROMOTION STATS", "ADMIN:STATS")],
-        [Markup.button.callback("📣 ADMIN HELP", "ADMIN:HELP")]
+        [Markup.button.callback("📊 𝗣𝗥𝗢𝗠𝗢𝗧𝗜𝗢𝗡 𝗦𝗧𝗔𝗧𝗦", "ADMIN:STATS")],
+        [Markup.button.callback("📣 𝗔𝗗𝗠𝗜𝗡 𝗛𝗘𝗟𝗣", "ADMIN:HELP")]
       ])
     }
   );
+});
+
+bot.command("activatepremium", async ctx => {
+  if (!privateOnly(ctx) || !isOwner(ctx) || !isUnlocked(ctx)) {
+    return ctx.reply("<b>Unlock owner admin access first using /unlock.</b>", {
+      parse_mode: "HTML"
+    });
+  }
+
+  const userId = ctx.message.text
+    .replace(/^\/activatepremium(?:@\w+)?\s*/, "")
+    .trim();
+
+  if (!/^\d{5,20}$/.test(userId)) {
+    return ctx.reply(
+      "<b>Usage:</b> <code>/activatepremium USER_ID</code>\n\n" +
+      "<b>Example:</b> <code>/activatepremium 123456789</code>",
+      { parse_mode: "HTML" }
+    );
+  }
+
+  try {
+    const result = await pool.query(
+      `INSERT INTO gph_ad_subscriptions
+        (telegram_user_id, activated_at, expires_at, activated_by)
+       VALUES ($1, NOW(), NOW() + INTERVAL '30 days', $2)
+       ON CONFLICT (telegram_user_id)
+       DO UPDATE SET
+         activated_at = NOW(),
+         expires_at = NOW() + INTERVAL '30 days',
+         activated_by = EXCLUDED.activated_by
+       RETURNING activated_at, expires_at`,
+      [userId, ctx.from.id]
+    );
+
+    const subscription = result.rows[0];
+
+    return ctx.reply(
+      "<b>PREMIUM ACTIVATED SUCCESSFULLY</b>\n" +
+      "━━━━━━━━━━━━━━━━━━━━\n\n" +
+      "<b>User ID:</b> <code>" + userId + "</code>\n" +
+      "<b>Activated On:</b> " +
+      new Date(subscription.activated_at).toISOString().slice(0, 10) + "\n" +
+      "<b>Expires On:</b> " +
+      new Date(subscription.expires_at).toISOString().slice(0, 10) + "\n" +
+      "<b>Duration:</b> 30 DAYS",
+      { parse_mode: "HTML" }
+    );
+  } catch (err) {
+    console.error("[PREMIUM ACTIVATION]", err.message);
+    return ctx.reply("<b>Could not activate Premium. Please try again.</b>", {
+      parse_mode: "HTML"
+    });
+  }
 });
 
 bot.action("ADMIN:HELP", async ctx => {
@@ -555,7 +632,7 @@ async function sendPromotions() {
       if (!data.active) break;
 
       try {
-        await bot.telegram.sendMessage(id, data.message);
+        await bot.telegram.sendMessage(id, "<b>" + escapeHtml(data.message) + "</b>", { parse_mode: "HTML" });
         console.log("Promotion delivered:", id);
       } catch (err) {
         console.error("Delivery failed:", id, err.message);
@@ -579,27 +656,30 @@ setInterval(() => {
   }
 }, 30000);
 
+registerAdvertising(bot, showHome);
+
 bot.catch(err => console.error("Bot error:", err));
 
 initDatabase().then(() => bot.launch()).then(async () => {
   console.log("GOLD PIPS HUNTER online.");
 
   const publicCommands = [
-    { command: "start", description: "Open GPH main menu" },
-    { command: "help", description: "Open help center" },
-    { command: "about", description: "About GOLD PIPS HUNTER" },
-    { command: "support", description: "Contact support" },
-    { command: "advertising", description: "Open advertising menu" }
+    { command: "start", description: "𝗢𝗽𝗲𝗻 𝗚𝗣𝗛 𝗺𝗮𝗶𝗻 𝗺𝗲𝗻𝘂" },
+    { command: "help", description: "𝗢𝗽𝗲𝗻 𝗵𝗲𝗹𝗽 𝗰𝗲𝗻𝘁𝗲𝗿" },
+    { command: "about", description: "𝗔𝗯𝗼𝘂𝘁 𝗚𝗢𝗟𝗗 𝗣𝗜𝗣𝗦 𝗛𝗨𝗡𝗧𝗘𝗥" },
+    { command: "support", description: "𝗖𝗼𝗻𝘁𝗮𝗰𝘁 𝘀𝘂𝗽𝗽𝗼𝗿𝘁" },
+    { command: "advertising", description: "𝗢𝗽𝗲𝗻 𝗮𝗱𝘃𝗲𝗿𝘁𝗶𝘀𝗶𝗻𝗴 𝗺𝗲𝗻𝘂" }
   ];
 
   const adminCommands = [
     ...publicCommands,
-    { command: "id", description: "Show Telegram ID" },
-    { command: "unlock", description: "Unlock owner admin access" },
-    { command: "setpromo", description: "Set promotion message" },
-    { command: "promostart", description: "Start scheduled promotions" },
-    { command: "promostop", description: "Stop scheduled promotions" },
-    { command: "stats", description: "View campaign statistics" }
+    { command: "id", description: "𝗦𝗵𝗼𝘄 𝗧𝗲𝗹𝗲𝗴𝗿𝗮𝗺 𝗜𝗗" },
+    { command: "unlock", description: "𝗨𝗻𝗹𝗼𝗰𝗸 𝗼𝘄𝗻𝗲𝗿 𝗮𝗱𝗺𝗶𝗻 𝗮𝗰𝗰𝗲𝘀𝘀" },
+    { command: "setpromo", description: "𝗦𝗲𝘁 𝗽𝗿𝗼𝗺𝗼𝘁𝗶𝗼𝗻 𝗺𝗲𝘀𝘀𝗮𝗴𝗲" },
+    { command: "promostart", description: "𝗦𝘁𝗮𝗿𝘁 𝘀𝗰𝗵𝗲𝗱𝘂𝗹𝗲𝗱 𝗽𝗿𝗼𝗺𝗼𝘁𝗶𝗼𝗻𝘀" },
+    { command: "promostop", description: "𝗦𝘁𝗼𝗽 𝘀𝗰𝗵𝗲𝗱𝘂𝗹𝗲𝗱 𝗽𝗿𝗼𝗺𝗼𝘁𝗶𝗼𝗻𝘀" },
+    { command: "stats", description: "𝗩𝗶𝗲𝘄 𝗰𝗮𝗺𝗽𝗮𝗶𝗴𝗻 𝘀𝘁𝗮𝘁𝗶𝘀𝘁𝗶𝗰𝘀" },
+    { command: "activatepremium", description: "𝗔𝗰𝘁𝗶𝘃𝗮𝘁𝗲 𝟯𝟬-𝗱𝗮𝘆 𝗣𝗿𝗲𝗺𝗶𝘂𝗺" }
   ];
 
   await bot.telegram.setMyCommands(publicCommands, {

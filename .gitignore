@@ -7,3 +7,4 @@ promo-data.json
 .backup/
 
 .backup/
+database.env
