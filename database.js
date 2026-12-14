@@ -92,6 +92,32 @@ async function initDatabase() {
         CHECK (expires_at > activated_at)
       );
 
+
+      CREATE TABLE IF NOT EXISTS gph_users (
+        telegram_user_id BIGINT PRIMARY KEY,
+        username TEXT,
+        display_name TEXT NOT NULL DEFAULT '',
+        is_banned BOOLEAN NOT NULL DEFAULT FALSE,
+        ads_enabled BOOLEAN NOT NULL DEFAULT TRUE,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        last_seen_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+
+      ALTER TABLE gph_users
+        ADD COLUMN IF NOT EXISTS is_banned BOOLEAN NOT NULL DEFAULT FALSE;
+      ALTER TABLE gph_users
+        ADD COLUMN IF NOT EXISTS ads_enabled BOOLEAN NOT NULL DEFAULT TRUE;
+
+      INSERT INTO gph_users (telegram_user_id, username, display_name)
+      SELECT telegram_user_id, username, display_name
+      FROM gph_advertisers
+      ON CONFLICT (telegram_user_id) DO NOTHING;
+
+      INSERT INTO gph_users (telegram_user_id)
+      SELECT telegram_user_id
+      FROM gph_ad_subscriptions
+      ON CONFLICT (telegram_user_id) DO NOTHING;
+
       CREATE INDEX IF NOT EXISTS gph_subscription_expiry_idx
         ON gph_ad_subscriptions(expires_at);
 

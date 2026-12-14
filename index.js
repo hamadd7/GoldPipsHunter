@@ -38,6 +38,7 @@ bot.use(async (ctx, next) => {
   return next();
 });
 const registerAdvertising = require("./advertising");
+const registerAdmin = require("./admin-panel");
 const FILE = "./promo-data.json";
 
 const CHANNEL = "https://t.me/GoldPipsHunter009";
@@ -656,6 +657,7 @@ setInterval(() => {
   }
 }, 30000);
 
+registerAdmin(bot, ADMIN_ID);
 registerAdvertising(bot, showHome);
 
 bot.catch(err => console.error("Bot error:", err));
@@ -672,14 +674,7 @@ initDatabase().then(() => bot.launch()).then(async () => {
   ];
 
   const adminCommands = [
-    ...publicCommands,
-    { command: "id", description: "𝗦𝗵𝗼𝘄 𝗧𝗲𝗹𝗲𝗴𝗿𝗮𝗺 𝗜𝗗" },
-    { command: "unlock", description: "𝗨𝗻𝗹𝗼𝗰𝗸 𝗼𝘄𝗻𝗲𝗿 𝗮𝗱𝗺𝗶𝗻 𝗮𝗰𝗰𝗲𝘀𝘀" },
-    { command: "setpromo", description: "𝗦𝗲𝘁 𝗽𝗿𝗼𝗺𝗼𝘁𝗶𝗼𝗻 𝗺𝗲𝘀𝘀𝗮𝗴𝗲" },
-    { command: "promostart", description: "𝗦𝘁𝗮𝗿𝘁 𝘀𝗰𝗵𝗲𝗱𝘂𝗹𝗲𝗱 𝗽𝗿𝗼𝗺𝗼𝘁𝗶𝗼𝗻𝘀" },
-    { command: "promostop", description: "𝗦𝘁𝗼𝗽 𝘀𝗰𝗵𝗲𝗱𝘂𝗹𝗲𝗱 𝗽𝗿𝗼𝗺𝗼𝘁𝗶𝗼𝗻𝘀" },
-    { command: "stats", description: "𝗩𝗶𝗲𝘄 𝗰𝗮𝗺𝗽𝗮𝗶𝗴𝗻 𝘀𝘁𝗮𝘁𝗶𝘀𝘁𝗶𝗰𝘀" },
-    { command: "activatepremium", description: "𝗔𝗰𝘁𝗶𝘃𝗮𝘁𝗲 𝟯𝟬-𝗱𝗮𝘆 𝗣𝗿𝗲𝗺𝗶𝘂𝗺" }
+    { command: "admin", description: "𝗢𝗽𝗲𝗻 𝗢𝘄𝗻𝗲𝗿 𝗔𝗱𝗺𝗶𝗻 𝗣𝗮𝗻𝗲𝗹" }
   ];
 
   await bot.telegram.setMyCommands(publicCommands, {
