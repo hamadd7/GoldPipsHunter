@@ -637,9 +637,10 @@ initDatabase().then(() => bot.launch()).then(async () => {
     scope: { type: "all_private_chats" }
   });
 
-  await bot.telegram.setMyCommands(adminCommands, {
-    scope: { type: "chat", chat_id: Number(ADMIN_ID) }
-  });
+  await bot.telegram.setMyCommands(
+    [...publicCommands, ...adminCommands],
+    { scope: { type: "chat", chat_id: Number(ADMIN_ID) } }
+  );
 
   await bot.telegram.setMyCommands(publicCommands, {
     scope: { type: "all_group_chats" }
