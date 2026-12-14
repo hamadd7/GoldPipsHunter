@@ -646,7 +646,45 @@ initDatabase().then(() => bot.launch()).then(async () => {
     scope: { type: "all_group_chats" }
   });
 
-  console.log("Public and admin commands configured.");
+  console.log("Public and admin commands submitted.");
+
+  try {
+    const ownerScope = {
+      type: "chat",
+      chat_id: Number(ADMIN_ID)
+    };
+
+    const ownerResult = await bot.telegram.getMyCommands({
+      scope: ownerScope
+    });
+
+    const privateResult = await bot.telegram.getMyCommands({
+      scope: { type: "all_private_chats" }
+    });
+
+    const ownerNames = ownerResult.map(command => "/" + command.command);
+    const privateNames = privateResult.map(command => "/" + command.command);
+
+    console.log("[COMMAND VERIFY] Owner:", ownerNames.join(", "));
+    console.log("[COMMAND VERIFY] Public:", privateNames.join(", "));
+
+    const expectedOwner = [
+      "/start", "/help", "/about", "/support",
+      "/advertising", "/admin"
+    ];
+
+    const missing = expectedOwner.filter(command =>
+      !ownerNames.includes(command)
+    );
+
+    if (missing.length) {
+      console.error("[COMMAND VERIFY] Missing owner commands:", missing.join(", "));
+    } else {
+      console.log("[COMMAND VERIFY] SUCCESS: Owner has all 6 commands.");
+    }
+  } catch (err) {
+    console.error("[COMMAND VERIFY] Telegram verification failed:", err.message);
+  }
 
   try {
     await bot.telegram.setChatMenuButton({
