@@ -672,6 +672,66 @@ header.glass.wrap {
   animation: none !important;
 }
 
+
+/* GPH HEADER POSITION REPAIR */
+header.glass.wrap {
+  position: fixed !important;
+  top: max(9px, env(safe-area-inset-top, 0px)) !important;
+  left: 50% !important;
+  right: auto !important;
+  transform: translateX(-50%) !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  width: min(760px, calc(100% - 24px)) !important;
+  min-height: 66px !important;
+  box-sizing: border-box !important;
+  margin: 0 !important;
+  padding: 8px 12px !important;
+  z-index: 35 !important;
+}
+header.glass.wrap .menu-btn {
+  position: relative !important;
+  flex: 0 0 42px !important;
+  width: 42px !important;
+  height: 42px !important;
+  order: 0 !important;
+}
+header.glass.wrap .brand {
+  display: flex !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  align-items: center !important;
+  gap: 9px !important;
+  order: 1 !important;
+}
+header.glass.wrap .brand > div:last-child {
+  min-width: 0 !important;
+}
+header.glass.wrap .brand b,
+header.glass.wrap .brand small {
+  display: block !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+header.glass.wrap .header-side {
+  flex: 0 0 auto !important;
+  margin-left: auto !important;
+  order: 2 !important;
+}
+body { padding-top: 88px !important; }
+main.wrap { margin-top: 0 !important; }
+@media(max-width:360px) {
+  header.glass.wrap { gap: 6px !important; padding: 7px 8px !important; }
+  header.glass.wrap .logo { width: 40px !important; height: 40px !important; min-width: 40px !important; }
+  header.glass.wrap .brand { gap: 6px !important; }
+  header.glass.wrap .brand b { font-size: 8px !important; }
+  header.glass.wrap .brand small { font-size: 6px !important; }
+}
+
 </style>
 
 </head>
