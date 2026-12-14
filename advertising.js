@@ -58,6 +58,23 @@ async function isPremium(userId) {
   );
 }
 
+async function adsAreEnabled(userId) {
+  const result = await pool.query(
+    "SELECT ads_enabled FROM gph_users WHERE telegram_user_id = $1",
+    [userId]
+  );
+  return result.rows[0]?.ads_enabled !== false;
+}
+
+function blockedKeyboard() {
+  return Markup.inlineKeyboard([
+    [
+      Markup.button.callback("𝗦𝗨𝗕𝗦𝗖𝗥𝗜𝗣𝗧𝗜𝗢𝗡", "AD:SUBSCRIPTION"),
+      Markup.button.callback("𝗖𝗔𝗡𝗖𝗘𝗟", "AD:CANCEL")
+    ]
+  ]);
+}
+
 async function getCampaign(userId) {
   const result = await pool.query(
     `SELECT * FROM gph_ad_campaigns
@@ -122,9 +139,14 @@ async function subscriptionMessage(userId) {
 }
 
 async function showMenu(ctx, edit = false) {
-  const active = await isPremium(String(ctx.from.id));
+  const userId = String(ctx.from.id);
+  const active = await isPremium(userId);
+  const adsEnabled = await adsAreEnabled(userId);
 
-  const message = active
+  const message = !adsEnabled
+    ? "<b>🚫 ADVERTISING ACCESS DISABLED</b>\\n\\n" +
+      "<b>Your advertising access has been disabled by the administrator.</b>"
+    : active
     ? "<b>𝗚𝗢𝗟𝗗 𝗣𝗜𝗣𝗦 𝗛𝗨𝗡𝗧𝗘𝗥 — 𝗔𝗗𝗩𝗘𝗥𝗧𝗜𝗦𝗜𝗡𝗚</b>\n" +
       "━━━━━━━━━━━━━━━━━━━━\n\n" +
       "<b>Manage your advertising campaign using the options below.</b>"
@@ -134,7 +156,7 @@ async function showMenu(ctx, edit = false) {
 
   const options = {
     parse_mode: "HTML",
-    ...keyboard(active)
+    ...(adsEnabled ? keyboard(active) : blockedKeyboard())
   };
 
   if (edit) {
@@ -189,6 +211,18 @@ function registerAdvertising(bot, showHome) {
           parse_mode: "HTML",
           ...keyboard(await isPremium(userId))
         });
+      }
+
+      if (
+        ["SET", "START", "STOP", "STATS"].includes(action) &&
+        !(await adsAreEnabled(userId))
+      ) {
+        pending.delete(userId);
+        return ctx.reply(
+          "<b>🚫 ADVERTISING ACCESS DISABLED</b>\\n\\n" +
+          "<b>Your advertising access has been disabled by the administrator.</b>",
+          { parse_mode: "HTML", ...blockedKeyboard() }
+        );
       }
 
       if (!(await isPremium(userId))) {
@@ -328,6 +362,14 @@ function registerAdvertising(bot, showHome) {
 
     if (ctx.chat.type !== "private" || pending.get(userId) !== "ad_text") {
       return next();
+    }
+
+    if (!(await adsAreEnabled(userId))) {
+      pending.delete(userId);
+      return ctx.reply(
+        "<b>Advertising access has been disabled by the administrator.</b>",
+        { parse_mode: "HTML", ...blockedKeyboard() }
+      );
     }
 
     if (!(await isPremium(userId))) {

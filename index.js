@@ -5,10 +5,8 @@ const { initDatabase, pool } = require("./database");
 
 const token = process.env.BOT_TOKEN;
 const ADMIN_ID = String(process.env.ADMIN_ID || "");
-const ADMIN_KEY = process.env.ADMIN_KEY;
-
-if (!token || !ADMIN_ID || !ADMIN_KEY) {
-  console.error("Missing BOT_TOKEN, ADMIN_ID or ADMIN_KEY");
+if (!token || !ADMIN_ID) {
+  console.error("Missing BOT_TOKEN or ADMIN_ID");
   process.exit(1);
 }
 
@@ -39,6 +37,7 @@ bot.use(async (ctx, next) => {
 });
 const registerAdvertising = require("./advertising");
 const registerAdmin = require("./admin-panel");
+const registerSupport = require("./support");
 const FILE = "./promo-data.json";
 
 const CHANNEL = "https://t.me/GoldPipsHunter009";
@@ -148,10 +147,6 @@ function isOwner(ctx) {
   return Boolean(ctx.from && String(ctx.from.id) === ADMIN_ID);
 }
 
-function isUnlocked(ctx) {
-  return isOwner(ctx) &&
-    (unlocked.get(String(ctx.from.id)) || 0) > Date.now();
-}
 
 function privateOnly(ctx) {
   return ctx.chat && ctx.chat.type === "private";
@@ -304,21 +299,14 @@ async function showPageAsMessage(ctx, key) {
   );
 }
 
+registerAdmin(bot, ADMIN_ID);
+registerSupport(bot, ADMIN_ID, showHome);
+registerAdvertising(bot, showHome);
+
 bot.start(ctx => showHome(ctx));
 bot.command("hello", ctx => showHome(ctx));
 bot.command("about", ctx => showPageAsMessage(ctx, "ABOUT"));
 bot.command("help", ctx => showPageAsMessage(ctx, "HELP"));
-
-bot.command("support", ctx => ctx.reply(
-  "💬 <b>GPH SUPPORT</b>\n\nNeed assistance? Contact our support team.",
-  {
-    parse_mode: "HTML",
-    ...Markup.inlineKeyboard([
-      [Markup.button.url("💬 𝗖𝗢𝗡𝗧𝗔𝗖𝗧 𝗦𝗨𝗣𝗣𝗢𝗥𝗧", SUPPORT)],
-      [Markup.button.callback("⬅️ 𝗠𝗔𝗜𝗡 𝗠𝗘𝗡𝗨", "PAGE:HOME")]
-    ])
-  }
-));
 
 bot.action(/^PAGE:(.+)$/, async ctx => {
   const key = ctx.match[1];
@@ -338,42 +326,9 @@ bot.command("id", ctx => ctx.reply(
   { parse_mode: "HTML" }
 ));
 
-// PRIVATE OWNER ACCESS
-bot.command("unlock", async ctx => {
-  if (!privateOnly(ctx) || !isOwner(ctx)) return;
-
-  const key = ctx.message.text
-    .replace(/^\/unlock(?:@\w+)?\s*/, "")
-    .trim();
-
-  if (!key || key !== ADMIN_KEY) {
-    return ctx.reply("🔐 <b>Access denied.</b> Check your Master Key.", {
-      parse_mode: "HTML"
-    });
-  }
-
-  unlocked.set(
-    String(ctx.from.id),
-    Date.now() + 12 * 60 * 60 * 1000
-  );
-
-  return ctx.reply(
-    "👑 <b>ADMIN ACCESS GRANTED</b>\n" +
-    "━━━━━━━━━━━━━━━━━━━━\n\n" +
-    "🟢 Admin session active for 12 hours.",
-    {
-      parse_mode: "HTML",
-      ...Markup.inlineKeyboard([
-        [Markup.button.callback("📊 𝗣𝗥𝗢𝗠𝗢𝗧𝗜𝗢𝗡 𝗦𝗧𝗔𝗧𝗦", "ADMIN:STATS")],
-        [Markup.button.callback("📣 𝗔𝗗𝗠𝗜𝗡 𝗛𝗘𝗟𝗣", "ADMIN:HELP")]
-      ])
-    }
-  );
-});
-
 bot.command("activatepremium", async ctx => {
-  if (!privateOnly(ctx) || !isOwner(ctx) || !isUnlocked(ctx)) {
-    return ctx.reply("<b>Unlock owner admin access first using /unlock.</b>", {
+  if (!privateOnly(ctx) || !isOwner(ctx)) {
+    return ctx.reply("<b>Owner access only.</b>", {
       parse_mode: "HTML"
     });
   }
@@ -428,8 +383,8 @@ bot.command("activatepremium", async ctx => {
 bot.action("ADMIN:HELP", async ctx => {
   await ctx.answerCbQuery();
 
-  if (!isUnlocked(ctx)) {
-    return ctx.reply("🔒 Unlock admin access first.");
+  if (!isOwner(ctx)) {
+    return ctx.reply("🔒 Owner access only.");
   }
 
   return ctx.reply(
@@ -446,16 +401,16 @@ bot.action("ADMIN:HELP", async ctx => {
 bot.action("ADMIN:STATS", async ctx => {
   await ctx.answerCbQuery();
 
-  if (!isUnlocked(ctx)) {
-    return ctx.reply("🔒 Unlock admin access first.");
+  if (!isOwner(ctx)) {
+    return ctx.reply("🔒 Owner access only.");
   }
 
   return sendStats(ctx);
 });
 
 bot.command("setpromo", async ctx => {
-  if (!privateOnly(ctx) || !isUnlocked(ctx)) {
-    return ctx.reply("🔒 Unlock admin access first using /unlock.");
+  if (!privateOnly(ctx) || !isOwner(ctx)) {
+    return ctx.reply("🔒 Owner access only.");
   }
 
   const message = ctx.message.text
@@ -475,8 +430,8 @@ bot.command("setpromo", async ctx => {
 });
 
 bot.command("promostart", async ctx => {
-  if (!privateOnly(ctx) || !isUnlocked(ctx)) {
-    return ctx.reply("🔒 Unlock admin access first using /unlock.");
+  if (!privateOnly(ctx) || !isOwner(ctx)) {
+    return ctx.reply("🔒 Owner access only.");
   }
 
   if (!data.message) {
@@ -500,8 +455,8 @@ bot.command("promostart", async ctx => {
 });
 
 bot.command("promostop", ctx => {
-  if (!privateOnly(ctx) || !isUnlocked(ctx)) {
-    return ctx.reply("🔒 Unlock admin access first.");
+  if (!privateOnly(ctx) || !isOwner(ctx)) {
+    return ctx.reply("🔒 Owner access only.");
   }
 
   data.active = false;
@@ -530,8 +485,8 @@ function sendStats(ctx) {
 }
 
 bot.command("stats", ctx => {
-  if (!privateOnly(ctx) || !isUnlocked(ctx)) {
-    return ctx.reply("🔒 Unlock admin access first.");
+  if (!privateOnly(ctx) || !isOwner(ctx)) {
+    return ctx.reply("🔒 Owner access only.");
   }
 
   return sendStats(ctx);
@@ -657,9 +612,6 @@ setInterval(() => {
   }
 }, 30000);
 
-registerAdmin(bot, ADMIN_ID);
-registerAdvertising(bot, showHome);
-
 bot.catch(err => console.error("Bot error:", err));
 
 initDatabase().then(() => bot.launch()).then(async () => {
@@ -677,12 +629,16 @@ initDatabase().then(() => bot.launch()).then(async () => {
     { command: "admin", description: "𝗢𝗽𝗲𝗻 𝗢𝘄𝗻𝗲𝗿 𝗔𝗱𝗺𝗶𝗻 𝗣𝗮𝗻𝗲𝗹" }
   ];
 
+  await bot.telegram.setMyCommands([], {
+    scope: { type: "default" }
+  });
+
   await bot.telegram.setMyCommands(publicCommands, {
     scope: { type: "all_private_chats" }
   });
 
   await bot.telegram.setMyCommands(adminCommands, {
-    scope: { type: "chat", chat_id: ADMIN_ID }
+    scope: { type: "chat", chat_id: Number(ADMIN_ID) }
   });
 
   await bot.telegram.setMyCommands(publicCommands, {

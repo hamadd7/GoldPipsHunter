@@ -297,7 +297,6 @@ function registerAdmin(bot, ADMIN_ID) {
           return;
         }
 
-        await ctx.answerCbQuery("Updated successfully.");
         const result = await pool.query(`
           SELECT u.*, s.expires_at,
                  (s.expires_at > NOW()) AS premium_active
