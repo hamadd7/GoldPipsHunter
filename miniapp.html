@@ -1,11 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
- <meta name="monetag" content="1769a4ed4e3edfbedba2cdd610717307">
-<meta name="monetag" content="1769a4ed4e3edfbedba2cdd610717307">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script async src='//libtl.com/sdk.js' data-zone='12482112' data-sdk='show_12482112'></script>
 <meta name="theme-color" content="#f5f7ef">
 <title>GOLD PIPS HUNTER</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -1454,42 +1451,6 @@ setInterval(loadMarkets,30000);
    else show('market');
   });
  }
-
-// Monetag In-App Interstitial - async-safe initialization
-(function initMonetagWhenReady() {
-  let initialized = false;
-
-  function initializeMonetag() {
-    if (initialized || typeof window.show_12482112 !== "function") return;
-    initialized = true;
-
-    try {
-      window.show_12482112({
-        type: 'inApp',
-        inAppSettings: {
-          frequency: 3,
-          capping: 0.1,
-          interval: 30,
-          timeout: 5,
-          everyPage: true
-        }
-      });
-      console.log("[MONETAG] In-App Interstitial initialized.");
-    } catch (error) {
-      console.warn("[MONETAG] Initialization failed:", error);
-    }
-  }
-
-  const sdk = document.querySelector('script[data-sdk="show_12482112"]');
-  if (typeof window.show_12482112 === "function") {
-    initializeMonetag();
-  } else if (sdk) {
-    sdk.addEventListener("load", initializeMonetag, { once: true });
-    sdk.addEventListener("error", () => {
-      console.warn("[MONETAG] SDK failed to load.");
-    }, { once: true });
-  }
-})();
 
 })();
 </script>
