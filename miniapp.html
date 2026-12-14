@@ -548,7 +548,50 @@ main.wrap{margin-top:0!important;padding-top:0!important}
 .drawer-brand b{display:block!important;color:#f1fff7!important;font-size:11px!important}
 .drawer-brand small{display:block!important;color:#8fe0b5!important;font-size:8px!important;letter-spacing:1.4px!important;margin-top:5px!important}
 .drawer-scroll{top:100px!important}
-\n</style>
+\n
+/* Lightweight mobile graphics optimization */
+html, body {
+  background: #edf5eb !important;
+}
+body:after {
+  display: none !important;
+}
+.glass,
+header.glass.wrap,
+.drawer,
+.drawer-overlay,
+.market-chart {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+.glass,
+header.glass.wrap,
+.drawer,
+.page,
+.market-card,
+.market-icon,
+.tile,
+.drawer-item,
+.drawer-foot,
+.menu-btn,
+.live-pill,
+.logo,
+.market-chart {
+  box-shadow: 0 2px 8px #176b4910 !important;
+}
+.drawer-overlay {
+  background: #071d1380 !important;
+}
+.live-pill i,
+.market-card.flash {
+  animation: none !important;
+}
+.market-card,
+.drawer-item {
+  transition: none !important;
+}
+
+</style>
 
 <style id="gph-fixed-header-final">
 body{padding-top:94px!important}
