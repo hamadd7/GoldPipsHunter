@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script src="https://ad.gigapub.tech/script?id=9671"></script>
+<script src="https://sad.adsgram.ai/js/sad.min.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f5f7ef">
@@ -1056,6 +1056,30 @@ button, a, .drawer-item, .menu-btn {
 
  const tg=window.Telegram&&window.Telegram.WebApp;
  if(tg){tg.ready();tg.expand();try{tg.setHeaderColor('#f5f7ef');tg.setBackgroundColor('#f5f7ef')}catch(e){}}
+ if(window.Adsgram&&typeof window.Adsgram.init==='function'){
+  try{
+   const adsgramController=window.Adsgram.init({blockId:'int-65506'});
+   if(!adsgramController||typeof adsgramController.show!=='function'){
+    throw new Error('AdsGram controller is unavailable');
+   }
+   let adsgramAdShowing=false;
+   window.setInterval(async()=>{
+    if(document.visibilityState!=='visible'||adsgramAdShowing)return;
+    adsgramAdShowing=true;
+    try{
+     await adsgramController.show();
+    }catch(error){
+     console.error('[ADSGRAM AD]',error);
+    }finally{
+     adsgramAdShowing=false;
+    }
+   },30000);
+  }catch(error){
+   console.error('[ADSGRAM INIT]',error);
+  }
+ }else{
+  console.error('[ADSGRAM INIT] SDK did not load.');
+ }
  const drawer=document.getElementById('drawer');
  const overlay=document.getElementById('drawer-overlay');
  const openBtn=document.getElementById('menu-open');
