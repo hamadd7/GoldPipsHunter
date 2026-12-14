@@ -549,6 +549,66 @@ main.wrap{margin-top:0!important;padding-top:0!important}
 .drawer-brand small{display:block!important;color:#8fe0b5!important;font-size:8px!important;letter-spacing:1.4px!important;margin-top:5px!important}
 .drawer-scroll{top:100px!important}
 \n
+
+/* GLOBAL PERFORMANCE MODE */
+html {
+  scroll-behavior: auto !important;
+}
+body {
+  background:
+    linear-gradient(145deg,#fbfcf6,#edf5eb 55%,#e5f0e5) !important;
+}
+.glass,
+header.glass.wrap,
+.drawer {
+  backdrop-filter: blur(5px) !important;
+  -webkit-backdrop-filter: blur(5px) !important;
+}
+.drawer {
+  box-shadow: 5px 0 16px #092d1d20 !important;
+  transition: transform .18s ease-out !important;
+  will-change: transform;
+}
+.drawer-overlay {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  transition: opacity .16s ease !important;
+  background: #071d1380 !important;
+}
+.drawer-item {
+  transition: background-color .12s ease !important;
+  box-shadow: none !important;
+}
+.drawer-item.active {
+  box-shadow: inset 3px 0 #17834d !important;
+}
+.page,
+.market-card,
+.market-chart,
+.tile,
+.drawer-foot,
+header.glass.wrap {
+  box-shadow: 0 3px 10px #176b4910 !important;
+}
+.market-card,
+.market-chart,
+.tile {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+.market-card {
+  transition: none !important;
+}
+.market-card.flash {
+  animation: none !important;
+}
+.live-pill i {
+  animation: none !important;
+}
+body:after {
+  display: none !important;
+}
+
 /* SMOOTH GRAPHICS MODE */
 html {
   background: #edf5eb !important;
