@@ -1,5 +1,5 @@
 (function () {
-  const intervalMs = 5000;
+  const intervalMs = 10000;
   const blockId = "int-65506";
 
   if (!window.Adsgram || typeof window.Adsgram.init !== "function") {
@@ -19,16 +19,22 @@
   }
 
   let adShowing = false;
-  window.setInterval(async function () {
-    if (document.visibilityState !== "visible" || adShowing) return;
+  function scheduleAdRequest() {
+    window.setTimeout(async function () {
+      if (document.visibilityState === "visible" && !adShowing) {
+        adShowing = true;
+        try {
+          await controller.show();
+        } catch (error) {
+          console.error("[ADSGRAM AD]", error);
+        } finally {
+          adShowing = false;
+        }
+      }
 
-    adShowing = true;
-    try {
-      await controller.show();
-    } catch (error) {
-      console.error("[ADSGRAM AD]", error);
-    } finally {
-      adShowing = false;
-    }
-  }, intervalMs);
+      scheduleAdRequest();
+    }, intervalMs);
+  }
+
+  scheduleAdRequest();
 })();
