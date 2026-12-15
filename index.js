@@ -426,12 +426,6 @@ async function showMarketQuote(ctx, symbol, edit = false) {
       ? (change > 0 ? "+" : "") + change.toFixed(2) + "%"
       : "Unavailable";
 
-    const direction = ["UP", "DOWN", "FLAT"].includes(
-      String(quote.direction || "").toUpperCase()
-    )
-      ? String(quote.direction).toUpperCase()
-      : "Unavailable";
-
     const state = String(quote.marketState || "").toLowerCase();
     const marketStatus =
       state === "open" ? "OPEN" :
@@ -440,24 +434,22 @@ async function showMarketQuote(ctx, symbol, edit = false) {
       state === "post-market" ? "POST-MARKET" :
       "Unavailable";
 
-    const source = escapeHtml(quote.source || "Unavailable");
     const timestamp = marketTimestamp(quote.timestamp || quote.lastQuoteAt);
     const stale = quote.stale === true;
 
     const message =
-      "<b>📊 " + pair[1] + " MARKET DATA</b>\n" +
+      "<b>📊 " + pair[1].toUpperCase() + "  |  " + pair[0] + "</b>\n" +
       "━━━━━━━━━━━━━━━━━━━━\n\n" +
-      "<b>Instrument:</b> " + pair[0] + "\n" +
-      "<b>Current Price:</b> " + marketPrice(quote.mid) + "\n" +
-      "<b>Bid:</b> " + marketPrice(quote.bid) + "\n" +
-      "<b>Ask:</b> " + marketPrice(quote.ask) + "\n" +
-      "<b>Daily Change:</b> " + changeText + "\n" +
-      "<b>Feed Direction:</b> " + direction + "\n" +
-      "<b>Market Status:</b> " + marketStatus + "\n" +
-      "<b>Data Status:</b> " + (stale ? "STALE" : "LIVE") + "\n\n" +
-      "<b>Source:</b> " + source + "\n" +
-      "<b>Updated:</b> " + timestamp + "\n\n" +
-      "<i>Informational market data only. Not a trading signal.</i>";
+      "<b>💰 CURRENT PRICE</b>\n" +
+      "<b>" + marketPrice(quote.mid) + "</b>\n\n" +
+      "<b>📈 24H CHANGE</b>\n" +
+      "<b>" + changeText + "</b>\n\n" +
+      "━━━━━━━━━━━━━━━━━━━━\n" +
+      "<b>🌐 MARKET STATUS:</b> " + marketStatus + "\n" +
+      "<b>📡 DATA STATUS:</b> " + (stale ? "DELAYED" : "LIVE") + "\n" +
+      "<b>🕒 UPDATED:</b> " + timestamp + "\n" +
+      "━━━━━━━━━━━━━━━━━━━━\n\n" +
+      "<b>ℹ️ Market information only</b>";
 
     if (edit) {
       return ctx.editMessageText(message, {
@@ -479,22 +471,23 @@ async function showMarketQuote(ctx, symbol, edit = false) {
       "<b>Reason:</b> Could not retrieve the latest quote.\n\n" +
       "<i>Please try again shortly.</i>";
 
+    const keyboard = Markup.inlineKeyboard([
+      [
+        Markup.button.callback("🔄 𝗥𝗘𝗙𝗥𝗘𝗦𝗛", "MARKET:REFRESH:" + symbol),
+        Markup.button.callback("🔁 𝗖𝗛𝗔𝗡𝗚𝗘 𝗣𝗔𝗜𝗥", "MARKET:CHANGE")
+      ]
+    ]);
+
     if (edit) {
       return ctx.editMessageText(message, {
         parse_mode: "HTML",
-        ...Markup.inlineKeyboard([
-          [Markup.button.callback("🔄 𝗥𝗘𝗙𝗥𝗘𝗦𝗛", "MARKET:REFRESH:" + symbol)],
-          [Markup.button.callback("🔁 𝗖𝗛𝗔𝗡𝗚𝗘 𝗣𝗔𝗜𝗥", "MARKET:CHANGE")]
-        ])
+        ...keyboard
       });
     }
 
     return ctx.reply(message, {
       parse_mode: "HTML",
-      ...Markup.inlineKeyboard([
-        [Markup.button.callback("🔄 𝗥𝗘𝗙𝗥𝗘𝗦𝗛", "MARKET:REFRESH:" + symbol)],
-        [Markup.button.callback("🔁 𝗖𝗛𝗔𝗡𝗚𝗘 𝗣𝗔𝗜𝗥", "MARKET:CHANGE")]
-      ])
+      ...keyboard
     });
   }
 }
