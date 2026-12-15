@@ -24,13 +24,21 @@ function B(value) {
 
 function supportKeyboard() {
   return Markup.inlineKeyboard([
-    [Markup.button.callback("📊 𝗠𝗔𝗥𝗞𝗘𝗧 𝗗𝗔𝗧𝗔 𝗜𝗦𝗦𝗨𝗘", "SUPPORT:CATEGORY:market_data")],
-    [Markup.button.callback("⚠️ 𝗪𝗥𝗢𝗡𝗚 𝗣𝗥𝗜𝗖𝗘 𝗥𝗘𝗣𝗢𝗥𝗧", "SUPPORT:CATEGORY:wrong_price")],
-    [Markup.button.callback("🛠️ 𝗕𝗢𝗧 𝗜𝗦𝗦𝗨𝗘", "SUPPORT:CATEGORY:bot")],
-    [Markup.button.callback("💡 𝗙𝗘𝗔𝗧𝗨𝗥𝗘 𝗥𝗘𝗤𝗨𝗘𝗦𝗧", "SUPPORT:CATEGORY:feature")],
-    [Markup.button.callback("👤 𝗔𝗖𝗖𝗢𝗨𝗡𝗧 𝗦𝗨𝗣𝗣𝗢𝗥𝗧", "SUPPORT:CATEGORY:account")],
-    [Markup.button.callback("📝 𝗢𝗧𝗛𝗘𝗥", "SUPPORT:CATEGORY:other")],
-    [Markup.button.callback("⬅️ 𝗠𝗔𝗜𝗡 𝗠𝗘𝗡𝗨", "PAGE:HOME")]
+    [
+      Markup.button.callback("📊 𝗠𝗔𝗥𝗞𝗘𝗧 𝗗𝗔𝗧𝗔 𝗜𝗦𝗦𝗨𝗘", "SUPPORT:CATEGORY:market_data"),
+      Markup.button.callback("⚠️ 𝗪𝗥𝗢𝗡𝗚 𝗣𝗥𝗜𝗖𝗘 𝗥𝗘𝗣𝗢𝗥𝗧", "SUPPORT:CATEGORY:wrong_price")
+    ],
+    [
+      Markup.button.callback("🛠️ 𝗕𝗢𝗧 𝗜𝗦𝗦𝗨𝗘", "SUPPORT:CATEGORY:bot"),
+      Markup.button.callback("💡 𝗙𝗘𝗔𝗧𝗨𝗥𝗘 𝗥𝗘𝗤𝗨𝗘𝗦𝗧", "SUPPORT:CATEGORY:feature")
+    ],
+    [
+      Markup.button.callback("👤 𝗔𝗖𝗖𝗢𝗨𝗡𝗧 𝗦𝗨𝗣𝗣𝗢𝗥𝗧", "SUPPORT:CATEGORY:account"),
+      Markup.button.callback("📝 𝗢𝗧𝗛𝗘𝗥", "SUPPORT:CATEGORY:other")
+    ],
+    [
+      Markup.button.callback("⬅️ 𝗠𝗔𝗜𝗡 𝗠𝗘𝗡𝗨", "PAGE:HOME")
+    ]
   ]);
 }
 

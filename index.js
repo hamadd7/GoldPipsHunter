@@ -500,6 +500,7 @@ async function showMarketQuote(ctx, symbol, edit = false) {
 }
 
 bot.command("market", ctx => showMarketSelector(ctx));
+bot.command("markets", ctx => showMarketSelector(ctx));
 
 bot.action(/^MARKET:PAIR:([A-Z0-9]+)$/, async ctx => {
   await ctx.answerCbQuery();
@@ -526,7 +527,7 @@ initDatabase().then(() => bot.launch()).then(async () => {
     { command: "help", description: "𝗢𝗽𝗲𝗻 𝗵𝗲𝗹𝗽 𝗰𝗲𝗻𝘁𝗲𝗿" },
     { command: "about", description: "𝗔𝗯𝗼𝘂𝘁 𝗚𝗢𝗟𝗗 𝗣𝗜𝗣𝗦 𝗛𝗨𝗡𝗧𝗘𝗥" },
     { command: "support", description: "𝗖𝗼𝗻𝘁𝗮𝗰𝘁 𝘀𝘂𝗽𝗽𝗼𝗿𝘁" },
-    { command: "market", description: "𝗟𝗶𝘃𝗲 𝗺𝗮𝗿𝗸𝗲𝘁 𝗰𝗵𝗲𝗰𝗸𝗲𝗿" }
+    { command: "markets", description: "𝗟𝗶𝘃𝗲 𝗺𝗮𝗿𝗸𝗲𝘁 𝗰𝗵𝗲𝗰𝗸𝗲𝗿" }
   ];
 
   const adminCommands = [
@@ -574,7 +575,7 @@ initDatabase().then(() => bot.launch()).then(async () => {
 
     const expectedOwner = [
       "/start", "/help", "/about", "/support",
-      "/market", "/admin"
+      "/markets", "/admin"
     ];
 
     const missing = expectedOwner.filter(command =>
