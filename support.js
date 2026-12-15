@@ -95,8 +95,11 @@ function registerSupport(bot, ADMIN_ID) {
     const ticket = pending.get(userId);
 
     if (!ticket || ticket.stage !== "confirm") {
-      return ctx.reply(B("Your support request has expired. Please open /support again."));
+      return ctx.answerCbQuery("Already submitted or expired.");
     }
+
+    // Prevent duplicate submissions from repeated button taps.
+    ticket.stage = "submitting";
 
     const client = await pool.connect();
     let requestId;
@@ -128,13 +131,18 @@ function registerSupport(bot, ADMIN_ID) {
       pending.delete(userId);
     } catch (err) {
       await client.query("ROLLBACK").catch(() => {});
+      ticket.stage = "confirm";
       console.error("[SUPPORT SAVE]", err.message);
-      return ctx.reply(B("Could not save your request. Please try again later."));
+      return ctx.editMessageText(
+        B("⚠️ COULD NOT SUBMIT YOUR REQUEST") + "\n\n" +
+        B("Please try confirming again shortly."),
+        { parse_mode: "HTML", ...confirmKeyboard() }
+      );
     } finally {
       client.release();
     }
 
-    return ctx.reply(
+    return ctx.editMessageText(
       B("✅ YOUR REQUEST HAS BEEN SUBMITTED") + "\n\n" +
       B("Ticket ID: #") + B(requestId) + "\n" +
       B("Our support team will contact you through this bot.") + "\n" +
