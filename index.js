@@ -1,7 +1,7 @@
 const { Telegraf, Markup } = require("telegraf");
 const fs = require("fs");
 const http = require("http");
-const { initDatabase, pool } = require("./database");
+const { initDatabase } = require("./database");
 
 const token = process.env.BOT_TOKEN;
 const ADMIN_ID = String(process.env.ADMIN_ID || "");
@@ -35,10 +35,8 @@ bot.use(async (ctx, next) => {
 
   return next();
 });
-const registerAdvertising = require("./advertising");
 const registerAdmin = require("./admin-panel");
 const registerSupport = require("./support");
-const FILE = "./promo-data.json";
 
 const CHANNEL = "https://t.me/GoldPipsHunter009";
 const PRIVACY = "https://hamadd7.github.io/GoldPipsHunter/privacy.html";
@@ -125,35 +123,10 @@ webServer.listen(httpPort, "0.0.0.0", () => {
 });
 
 
-function load() {
-  try {
-    return {
-      chats: {},
-      message: "",
-      active: false,
-      nextRun: 0,
-      ...JSON.parse(fs.readFileSync(FILE, "utf8"))
-    };
-  } catch {
-    return { chats: {}, message: "", active: false, nextRun: 0 };
-  }
-}
-
-let data = load();
-const unlocked = new Map();
-
-function save() {
-  fs.writeFileSync(FILE, JSON.stringify(data, null, 2));
-}
-
 function isOwner(ctx) {
   return Boolean(ctx.from && String(ctx.from.id) === ADMIN_ID);
 }
 
-
-function privateOnly(ctx) {
-  return ctx.chat && ctx.chat.type === "private";
-}
 
 function escapeHtml(value) {
   return String(value).replace(/[&<>"]/g, ch => ({
@@ -195,7 +168,8 @@ const pages = {
       "📚 /help — Help center\n" +
       "👑 /about — About GPH\n" +
       "🆔 /id — Your Telegram ID\n" +
-      "💬 /support — Contact support\n\n" +
+      "💬 /support — Contact support\n" +
+      "📊 /market — Live market checker\n\n" +
       "Select a button below for assistance."
   },
   PRIVACY: {
@@ -291,7 +265,6 @@ async function showPageAsMessage(ctx, key) {
 
 registerAdmin(bot, ADMIN_ID);
 registerSupport(bot, ADMIN_ID, showHome);
-registerAdvertising(bot, showHome);
 
 bot.start(ctx => showHome(ctx));
 bot.command("hello", ctx => showHome(ctx));
@@ -316,291 +289,232 @@ bot.command("id", ctx => ctx.reply(
   { parse_mode: "HTML" }
 ));
 
-bot.command("activatepremium", async ctx => {
-  if (!privateOnly(ctx) || !isOwner(ctx)) {
-    return ctx.reply("<b>Owner access only.</b>", {
-      parse_mode: "HTML"
+
+const MARKET_API = "https://biquote.io/api/latest";
+
+const MARKET_PAIRS = [
+  ["XAUUSD", "Gold", "🥇"],
+  ["XAGUSD", "Silver", "🥈"],
+  ["BTCUSD", "Bitcoin", "₿"],
+  ["AUDNZD", "AUD / NZD", "🇦🇺"],
+  ["EURUSD", "EUR / USD", "€"],
+  ["GBPUSD", "GBP / USD", "£"],
+  ["USDJPY", "USD / JPY", "¥"],
+  ["AUDUSD", "AUD / USD", "🇦🇺"],
+  ["USDCAD", "USD / CAD", "C$"],
+  ["USDCHF", "USD / CHF", "Fr"],
+  ["NZDUSD", "NZD / USD", "🇳🇿"]
+];
+
+const MARKET_MAP = new Map(
+  MARKET_PAIRS.map(pair => [pair[0], pair])
+);
+
+function marketPairKeyboard() {
+  const rows = [];
+
+  for (let i = 0; i < MARKET_PAIRS.length; i += 2) {
+    const row = MARKET_PAIRS.slice(i, i + 2).map(pair =>
+      Markup.button.callback(
+        pair[2] + "  " + pair[0],
+        "MARKET:PAIR:" + pair[0]
+      )
+    );
+    rows.push(row);
+  }
+
+  return Markup.inlineKeyboard(rows);
+}
+
+function marketResultKeyboard(symbol) {
+  return Markup.inlineKeyboard([
+    [
+      Markup.button.callback("🔄 𝗥𝗘𝗙𝗥𝗘𝗦𝗛", "MARKET:REFRESH:" + symbol),
+      Markup.button.callback("🔁 𝗖𝗛𝗔𝗡𝗚𝗘 𝗣𝗔𝗜𝗥", "MARKET:CHANGE")
+    ]
+  ]);
+}
+
+async function showMarketSelector(ctx, edit = false) {
+  const message =
+    "<b>📊 GPH LIVE MARKET CHECKER</b>\n" +
+    "━━━━━━━━━━━━━━━━━━━━\n\n" +
+    "<b>Select an instrument to view its latest market data.</b>\n\n" +
+    "<b>Available instruments: 11</b>\n" +
+    "<i>Market information only. No trading signals or recommendations.</i>";
+
+  if (edit) {
+    return ctx.editMessageText(message, {
+      parse_mode: "HTML",
+      ...marketPairKeyboard()
     });
   }
 
-  const userId = ctx.message.text
-    .replace(/^\/activatepremium(?:@\w+)?\s*/, "")
-    .trim();
+  return ctx.reply(message, {
+    parse_mode: "HTML",
+    ...marketPairKeyboard()
+  });
+}
 
-  if (!/^\d{5,20}$/.test(userId)) {
-    return ctx.reply(
-      "<b>Usage:</b> <code>/activatepremium USER_ID</code>\n\n" +
-      "<b>Example:</b> <code>/activatepremium 123456789</code>",
-      { parse_mode: "HTML" }
-    );
+function marketPrice(value) {
+  const number = Number(value);
+  if (!Number.isFinite(number)) return "Unavailable";
+
+  const decimals =
+    number >= 1000 ? 2 :
+    number >= 100 ? 3 :
+    number >= 1 ? 5 : 6;
+
+  return number.toFixed(decimals);
+}
+
+function marketTimestamp(value) {
+  if (!value) return "Unavailable";
+
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Unavailable";
+
+  return date.toISOString().replace("T", " ").slice(0, 19) + " UTC";
+}
+
+async function fetchMarketQuote(symbol) {
+  const url = new URL(MARKET_API);
+  url.searchParams.append("symbols", symbol);
+
+  const response = await fetch(url, {
+    signal: AbortSignal.timeout(15000),
+    headers: { Accept: "application/json" }
+  });
+
+  if (!response.ok) {
+    throw new Error("Market API returned HTTP " + response.status);
   }
 
+  const data = await response.json();
+  const quote = data && data[symbol];
+
+  if (!quote || typeof quote !== "object") {
+    throw new Error("No quote available for " + symbol);
+  }
+
+  let mid = Number(quote.mid);
+  if (!Number.isFinite(mid) || mid <= 0) {
+    const bid = Number(quote.bid);
+    const ask = Number(quote.ask);
+
+    if (Number.isFinite(bid) && Number.isFinite(ask) && bid > 0 && ask > 0) {
+      mid = (bid + ask) / 2;
+    }
+  }
+
+  if (!Number.isFinite(mid) || mid <= 0) {
+    throw new Error("Invalid price received for " + symbol);
+  }
+
+  return { ...quote, mid };
+}
+
+async function showMarketQuote(ctx, symbol, edit = false) {
+  const pair = MARKET_MAP.get(symbol);
+  if (!pair) return;
+
   try {
-    const result = await pool.query(
-      `INSERT INTO gph_ad_subscriptions
-        (telegram_user_id, activated_at, expires_at, activated_by)
-       VALUES ($1, NOW(), NOW() + INTERVAL '30 days', $2)
-       ON CONFLICT (telegram_user_id)
-       DO UPDATE SET
-         activated_at = NOW(),
-         expires_at = NOW() + INTERVAL '30 days',
-         activated_by = EXCLUDED.activated_by
-       RETURNING activated_at, expires_at`,
-      [userId, ctx.from.id]
-    );
+    const quote = await fetchMarketQuote(symbol);
+    const change = Number(quote.dayDiffPercent);
 
-    const subscription = result.rows[0];
+    const changeText = Number.isFinite(change)
+      ? (change > 0 ? "+" : "") + change.toFixed(2) + "%"
+      : "Unavailable";
 
-    return ctx.reply(
-      "<b>PREMIUM ACTIVATED SUCCESSFULLY</b>\n" +
+    const direction = ["UP", "DOWN", "FLAT"].includes(
+      String(quote.direction || "").toUpperCase()
+    )
+      ? String(quote.direction).toUpperCase()
+      : "Unavailable";
+
+    const state = String(quote.marketState || "").toLowerCase();
+    const marketStatus =
+      state === "open" ? "OPEN" :
+      state === "closed" ? "CLOSED" :
+      state === "pre-market" ? "PRE-MARKET" :
+      state === "post-market" ? "POST-MARKET" :
+      "Unavailable";
+
+    const source = escapeHtml(quote.source || "Unavailable");
+    const timestamp = marketTimestamp(quote.timestamp || quote.lastQuoteAt);
+    const stale = quote.stale === true;
+
+    const message =
+      "<b>📊 " + pair[1] + " MARKET DATA</b>\n" +
       "━━━━━━━━━━━━━━━━━━━━\n\n" +
-      "<b>User ID:</b> <code>" + userId + "</code>\n" +
-      "<b>Activated On:</b> " +
-      new Date(subscription.activated_at).toISOString().slice(0, 10) + "\n" +
-      "<b>Expires On:</b> " +
-      new Date(subscription.expires_at).toISOString().slice(0, 10) + "\n" +
-      "<b>Duration:</b> 30 DAYS",
-      { parse_mode: "HTML" }
-    );
+      "<b>Instrument:</b> " + pair[0] + "\n" +
+      "<b>Current Price:</b> " + marketPrice(quote.mid) + "\n" +
+      "<b>Bid:</b> " + marketPrice(quote.bid) + "\n" +
+      "<b>Ask:</b> " + marketPrice(quote.ask) + "\n" +
+      "<b>Daily Change:</b> " + changeText + "\n" +
+      "<b>Feed Direction:</b> " + direction + "\n" +
+      "<b>Market Status:</b> " + marketStatus + "\n" +
+      "<b>Data Status:</b> " + (stale ? "STALE" : "LIVE") + "\n\n" +
+      "<b>Source:</b> " + source + "\n" +
+      "<b>Updated:</b> " + timestamp + "\n\n" +
+      "<i>Informational market data only. Not a trading signal.</i>";
+
+    if (edit) {
+      return ctx.editMessageText(message, {
+        parse_mode: "HTML",
+        ...marketResultKeyboard(symbol)
+      });
+    }
+
+    return ctx.reply(message, {
+      parse_mode: "HTML",
+      ...marketResultKeyboard(symbol)
+    });
   } catch (err) {
-    console.error("[PREMIUM ACTIVATION]", err.message);
-    return ctx.reply("<b>Could not activate Premium. Please try again.</b>", {
-      parse_mode: "HTML"
+    console.error("[MARKET CHECKER]", symbol, err.message);
+
+    const message =
+      "<b>⚠️ MARKET DATA UNAVAILABLE</b>\n\n" +
+      "<b>Instrument:</b> " + symbol + "\n" +
+      "<b>Reason:</b> Could not retrieve the latest quote.\n\n" +
+      "<i>Please try again shortly.</i>";
+
+    if (edit) {
+      return ctx.editMessageText(message, {
+        parse_mode: "HTML",
+        ...Markup.inlineKeyboard([
+          [Markup.button.callback("🔄 𝗥𝗘𝗙𝗥𝗘𝗦𝗛", "MARKET:REFRESH:" + symbol)],
+          [Markup.button.callback("🔁 𝗖𝗛𝗔𝗡𝗚𝗘 𝗣𝗔𝗜𝗥", "MARKET:CHANGE")]
+        ])
+      });
+    }
+
+    return ctx.reply(message, {
+      parse_mode: "HTML",
+      ...Markup.inlineKeyboard([
+        [Markup.button.callback("🔄 𝗥𝗘𝗙𝗥𝗘𝗦𝗛", "MARKET:REFRESH:" + symbol)],
+        [Markup.button.callback("🔁 𝗖𝗛𝗔𝗡𝗚𝗘 𝗣𝗔𝗜𝗥", "MARKET:CHANGE")]
+      ])
     });
   }
-});
-
-bot.action("ADMIN:HELP", async ctx => {
-  await ctx.answerCbQuery();
-
-  if (!isOwner(ctx)) {
-    return ctx.reply("🔒 Owner access only.");
-  }
-
-  return ctx.reply(
-    "👑 <b>ADMIN COMMAND CENTER</b>\n" +
-    "━━━━━━━━━━━━━━━━━━━━\n\n" +
-    "/setpromo Your message — Set promotion\n" +
-    "/promostart — Start scheduled promotions\n" +
-    "/promostop — Stop promotions\n" +
-    "/stats — Campaign report",
-    { parse_mode: "HTML" }
-  );
-});
-
-bot.action("ADMIN:STATS", async ctx => {
-  await ctx.answerCbQuery();
-
-  if (!isOwner(ctx)) {
-    return ctx.reply("🔒 Owner access only.");
-  }
-
-  return sendStats(ctx);
-});
-
-bot.command("setpromo", async ctx => {
-  if (!privateOnly(ctx) || !isOwner(ctx)) {
-    return ctx.reply("🔒 Owner access only.");
-  }
-
-  const message = ctx.message.text
-    .replace(/^\/setpromo(?:@\w+)?\s*/, "")
-    .trim();
-
-  if (!message) {
-    return ctx.reply("📝 Usage: /setpromo Your promotional message");
-  }
-
-  data.message = message;
-  save();
-
-  return ctx.reply("✅ <b>Promotion message saved successfully.</b>", {
-    parse_mode: "HTML"
-  });
-});
-
-bot.command("promostart", async ctx => {
-  if (!privateOnly(ctx) || !isOwner(ctx)) {
-    return ctx.reply("🔒 Owner access only.");
-  }
-
-  if (!data.message) {
-    return ctx.reply("📝 Set a message first using /setpromo.");
-  }
-
-  if (!Object.keys(data.chats).length) {
-    return ctx.reply(
-      "📭 No approved destinations yet. A group or channel admin must opt in using /joinpromo."
-    );
-  }
-
-  data.active = true;
-  data.nextRun = 0;
-  save();
-
-  return ctx.reply(
-    "🚀 <b>Scheduled promotions started!</b>\n\nNext delivery will begin shortly.",
-    { parse_mode: "HTML" }
-  );
-});
-
-bot.command("promostop", ctx => {
-  if (!privateOnly(ctx) || !isOwner(ctx)) {
-    return ctx.reply("🔒 Owner access only.");
-  }
-
-  data.active = false;
-  save();
-
-  return ctx.reply("⏸️ <b>Scheduled promotions stopped.</b>", {
-    parse_mode: "HTML"
-  });
-});
-
-function sendStats(ctx) {
-  return ctx.reply(
-    "📊 <b>GPH CAMPAIGN REPORT</b>\n" +
-    "━━━━━━━━━━━━━━━━━━━━\n\n" +
-    "📍 Approved destinations: <b>" +
-    Object.keys(data.chats).length +
-    "</b>\n" +
-    "⚙️ Status: <b>" +
-    (data.active ? "RUNNING 🟢" : "STOPPED ⚪") +
-    "</b>\n" +
-    "📝 Message set: <b>" +
-    (data.message ? "YES" : "NO") +
-    "</b>",
-    { parse_mode: "HTML" }
-  );
 }
 
-bot.command("stats", ctx => {
-  if (!privateOnly(ctx) || !isOwner(ctx)) {
-    return ctx.reply("🔒 Owner access only.");
-  }
+bot.command("market", ctx => showMarketSelector(ctx));
 
-  return sendStats(ctx);
+bot.action(/^MARKET:PAIR:([A-Z0-9]+)$/, async ctx => {
+  await ctx.answerCbQuery();
+  return showMarketQuote(ctx, ctx.match[1], true);
 });
 
-// GROUP OPT-IN
-bot.command("joinpromo", async ctx => {
-  if (!["group", "supergroup"].includes(ctx.chat.type)) {
-    return ctx.reply("ℹ️ Use /joinpromo inside the group.");
-  }
-
-  try {
-    const member = await ctx.telegram.getChatMember(
-      ctx.chat.id,
-      ctx.from.id
-    );
-
-    if (!["creator", "administrator"].includes(member.status)) {
-      return ctx.reply("⛔ Only group admins can register this group.");
-    }
-
-    data.chats[String(ctx.chat.id)] = {
-      title: ctx.chat.title || "Group",
-      type: ctx.chat.type
-    };
-
-    save();
-
-    return ctx.reply(
-      "✅ <b>GROUP REGISTERED</b>\n\nThis group has opted in to GPH promotions. Use /leavepromo to opt out.",
-      { parse_mode: "HTML" }
-    );
-  } catch {
-    return ctx.reply("⚠️ Could not verify admin permission. Please try again.");
-  }
+bot.action(/^MARKET:REFRESH:([A-Z0-9]+)$/, async ctx => {
+  await ctx.answerCbQuery("Updating market data...");
+  return showMarketQuote(ctx, ctx.match[1], true);
 });
 
-bot.command("leavepromo", async ctx => {
-  if (!["group", "supergroup"].includes(ctx.chat.type)) return;
-
-  try {
-    const member = await ctx.telegram.getChatMember(
-      ctx.chat.id,
-      ctx.from.id
-    );
-
-    if (!["creator", "administrator"].includes(member.status)) {
-      return ctx.reply("⛔ Only group admins can remove this group.");
-    }
-
-    delete data.chats[String(ctx.chat.id)];
-    save();
-
-    return ctx.reply("✅ This group has been removed from GPH promotions.");
-  } catch {
-    return ctx.reply("⚠️ Could not verify admin permission.");
-  }
+bot.action("MARKET:CHANGE", async ctx => {
+  await ctx.answerCbQuery();
+  return showMarketSelector(ctx, true);
 });
-
-// CHANNEL OPT-IN
-bot.on("channel_post", async ctx => {
-  const post = ctx.channelPost;
-
-  if (!post.text || !/^\/joinpromo(?:@\w+)?\s*$/.test(post.text)) {
-    return;
-  }
-
-  try {
-    const me = await ctx.telegram.getMe();
-    const member = await ctx.telegram.getChatMember(ctx.chat.id, me.id);
-
-    if (member.status !== "administrator" || !member.can_post_messages) {
-      console.log("Channel registration rejected: bot lacks posting permission.");
-      return;
-    }
-
-    data.chats[String(ctx.chat.id)] = {
-      title: ctx.chat.title || "Channel",
-      type: "channel"
-    };
-
-    save();
-    console.log("Channel opted in:", ctx.chat.id);
-  } catch (err) {
-    console.error("Channel registration error:", err.message);
-  }
-});
-
-// SCHEDULED PROMOTIONS
-let sending = false;
-
-async function sendPromotions() {
-  if (!data.active || !data.message || sending) return;
-
-  sending = true;
-
-  try {
-    for (const id of Object.keys(data.chats)) {
-      if (!data.active) break;
-
-      try {
-        await bot.telegram.sendMessage(id, "<b>" + escapeHtml(data.message) + "</b>", { parse_mode: "HTML" });
-        console.log("Promotion delivered:", id);
-      } catch (err) {
-        console.error("Delivery failed:", id, err.message);
-      }
-
-      await new Promise(resolve => setTimeout(resolve, 1200));
-    }
-
-    if (data.active) {
-      data.nextRun = Date.now() + 24 * 60 * 60 * 1000;
-      save();
-    }
-  } finally {
-    sending = false;
-  }
-}
-
-setInterval(() => {
-  if (data.active && Date.now() >= data.nextRun) {
-    sendPromotions();
-  }
-}, 30000);
 
 bot.catch(err => console.error("Bot error:", err));
 
@@ -612,7 +526,7 @@ initDatabase().then(() => bot.launch()).then(async () => {
     { command: "help", description: "𝗢𝗽𝗲𝗻 𝗵𝗲𝗹𝗽 𝗰𝗲𝗻𝘁𝗲𝗿" },
     { command: "about", description: "𝗔𝗯𝗼𝘂𝘁 𝗚𝗢𝗟𝗗 𝗣𝗜𝗣𝗦 𝗛𝗨𝗡𝗧𝗘𝗥" },
     { command: "support", description: "𝗖𝗼𝗻𝘁𝗮𝗰𝘁 𝘀𝘂𝗽𝗽𝗼𝗿𝘁" },
-    { command: "advertising", description: "𝗢𝗽𝗲𝗻 𝗮𝗱𝘃𝗲𝗿𝘁𝗶𝘀𝗶𝗻𝗴 𝗺𝗲𝗻𝘂" }
+    { command: "market", description: "𝗟𝗶𝘃𝗲 𝗺𝗮𝗿𝗸𝗲𝘁 𝗰𝗵𝗲𝗰𝗸𝗲𝗿" }
   ];
 
   const adminCommands = [
@@ -660,7 +574,7 @@ initDatabase().then(() => bot.launch()).then(async () => {
 
     const expectedOwner = [
       "/start", "/help", "/about", "/support",
-      "/advertising", "/admin"
+      "/market", "/admin"
     ];
 
     const missing = expectedOwner.filter(command =>
@@ -687,9 +601,6 @@ initDatabase().then(() => bot.launch()).then(async () => {
     console.error("Menu Button setup failed:", err.message);
   }
 
-  if (data.active && Date.now() >= data.nextRun) {
-    sendPromotions();
-  }
 }).catch(err => {
   console.error("Bot launch error:", err);
   process.exit(1);

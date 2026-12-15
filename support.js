@@ -1,22 +1,20 @@
 const { Markup } = require("telegraf");
+const { pool } = require("./database");
 
 const pending = new Map();
 
 const categories = {
-  premium: "💎 PREMIUM MEMBERSHIP",
-  advertising: "📢 ADVERTISING",
-  bot: "🤖 BOT NOT WORKING",
-  payment: "💳 PAYMENT ISSUE",
-  account: "👤 ACCOUNT ISSUE",
-  other: "❓ OTHER PROBLEM"
+  market_data: "📊 MARKET DATA ISSUE",
+  wrong_price: "⚠️ WRONG PRICE REPORT",
+  bot: "🛠️ BOT ISSUE",
+  feature: "💡 FEATURE REQUEST",
+  account: "👤 ACCOUNT SUPPORT",
+  other: "📝 OTHER"
 };
 
 function escapeHtml(value) {
   return String(value).replace(/[&<>"]/g, c => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;"
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"
   })[c]);
 }
 
@@ -26,75 +24,56 @@ function B(value) {
 
 function supportKeyboard() {
   return Markup.inlineKeyboard([
-    [
-      Markup.button.callback("💎 𝗣𝗥𝗘𝗠𝗜𝗨𝗠", "SUPPORT:CATEGORY:premium"),
-      Markup.button.callback("📢 𝗔𝗗𝗩𝗘𝗥𝗧𝗜𝗦𝗜𝗡𝗚", "SUPPORT:CATEGORY:advertising")
-    ],
-    [
-      Markup.button.callback("🤖 𝗕𝗢𝗧 𝗜𝗦𝗦𝗨𝗘", "SUPPORT:CATEGORY:bot"),
-      Markup.button.callback("💳 𝗣𝗔𝗬𝗠𝗘𝗡𝗧", "SUPPORT:CATEGORY:payment")
-    ],
-    [
-      Markup.button.callback("👤 𝗔𝗖𝗖𝗢𝗨𝗡𝗧", "SUPPORT:CATEGORY:account"),
-      Markup.button.callback("❓ 𝗢𝗧𝗛𝗘𝗥", "SUPPORT:CATEGORY:other")
-    ],
-    [
-      Markup.button.callback("⬅️ 𝗠𝗔𝗜𝗡 𝗠𝗘𝗡𝗨", "PAGE:HOME")
-    ]
+    [Markup.button.callback("📊 𝗠𝗔𝗥𝗞𝗘𝗧 𝗗𝗔𝗧𝗔 𝗜𝗦𝗦𝗨𝗘", "SUPPORT:CATEGORY:market_data")],
+    [Markup.button.callback("⚠️ 𝗪𝗥𝗢𝗡𝗚 𝗣𝗥𝗜𝗖𝗘 𝗥𝗘𝗣𝗢𝗥𝗧", "SUPPORT:CATEGORY:wrong_price")],
+    [Markup.button.callback("🛠️ 𝗕𝗢𝗧 𝗜𝗦𝗦𝗨𝗘", "SUPPORT:CATEGORY:bot")],
+    [Markup.button.callback("💡 𝗙𝗘𝗔𝗧𝗨𝗥𝗘 𝗥𝗘𝗤𝗨𝗘𝗦𝗧", "SUPPORT:CATEGORY:feature")],
+    [Markup.button.callback("👤 𝗔𝗖𝗖𝗢𝗨𝗡𝗧 𝗦𝗨𝗣𝗣𝗢𝗥𝗧", "SUPPORT:CATEGORY:account")],
+    [Markup.button.callback("📝 𝗢𝗧𝗛𝗘𝗥", "SUPPORT:CATEGORY:other")],
+    [Markup.button.callback("⬅️ 𝗠𝗔𝗜𝗡 𝗠𝗘𝗡𝗨", "PAGE:HOME")]
   ]);
 }
 
 function confirmKeyboard() {
-  return Markup.inlineKeyboard([
-    [
-      Markup.button.callback("✅ 𝗖𝗢𝗡𝗙𝗜𝗥𝗠", "SUPPORT:CONFIRM"),
-      Markup.button.callback("❌ 𝗖𝗔𝗡𝗖𝗘𝗟", "SUPPORT:CANCEL")
-    ]
-  ]);
+  return Markup.inlineKeyboard([[
+    Markup.button.callback("✅ 𝗖𝗢𝗡𝗙𝗜𝗥𝗠", "SUPPORT:CONFIRM"),
+    Markup.button.callback("❌ 𝗖𝗔𝗡𝗖𝗘𝗟", "SUPPORT:CANCEL")
+  ]]);
 }
 
 async function showSupport(ctx) {
   return ctx.reply(
     B("💬 GPH SUPPORT CENTER") + "\n\n" +
     B("Select the category that best describes your problem."),
-    {
-      parse_mode: "HTML",
-      ...supportKeyboard()
-    }
+    { parse_mode: "HTML", ...supportKeyboard() }
   );
 }
 
-function registerSupport(bot, ADMIN_ID, showHome) {
+function registerSupport(bot, ADMIN_ID) {
   bot.command("support", async ctx => {
     if (ctx.chat.type !== "private") {
       return ctx.reply(B("Please open Support in a private chat."));
     }
+
     pending.delete(String(ctx.from.id));
     return showSupport(ctx);
   });
 
   bot.action(/^SUPPORT:CATEGORY:(.+)$/, async ctx => {
     await ctx.answerCbQuery();
-
     if (ctx.chat.type !== "private") return;
 
-    const key = ctx.match[1];
-    const category = categories[key];
+    const category = categories[ctx.match[1]];
     if (!category) return;
 
-    const userId = String(ctx.from.id);
-    pending.set(userId, {
+    pending.set(String(ctx.from.id), {
       stage: "description",
-      category,
-      username: ctx.from.username || "Not set",
-      firstName: ctx.from.first_name || "User",
-      userId
+      category
     });
 
     return ctx.reply(
       B(category) + "\n" +
       B("━━━━━━━━━━━━━━━━━━━━") + "\n\n" +
-      B("Username: ") + B(ctx.from.username ? "@" + ctx.from.username : "Not set") + "\n\n" +
       B("Please describe your problem below.") + "\n" +
       B("Do not include passwords or private payment details."),
       { parse_mode: "HTML" }
@@ -111,34 +90,49 @@ function registerSupport(bot, ADMIN_ID, showHome) {
       return ctx.reply(B("Your support request has expired. Please open /support again."));
     }
 
-    const ownerMessage =
-      B("📩 NEW SUPPORT REQUEST") + "\n" +
-      B("━━━━━━━━━━━━━━━━━━━━") + "\n\n" +
-      B("Username: ") + B(ticket.username === "Not set" ? "Not set" : "@" + ticket.username) + "\n" +
-      B("Name: ") + B(ticket.firstName) + "\n" +
-      B("User ID: ") + B(ticket.userId) + "\n" +
-      B("Category: ") + B(ticket.category) + "\n\n" +
-      B("Problem Description:") + "\n" +
-      B(ticket.description);
+    const client = await pool.connect();
+    let requestId;
 
     try {
-      await ctx.telegram.sendMessage(ADMIN_ID, ownerMessage, {
-        parse_mode: "HTML"
-      });
+      await client.query("BEGIN");
 
+      const created = await client.query(`
+        INSERT INTO gph_support_requests
+          (telegram_user_id, username, display_name, category)
+        VALUES ($1, $2, $3, $4)
+        RETURNING id
+      `, [
+        userId,
+        ctx.from.username || null,
+        ctx.from.first_name || "User",
+        ticket.category
+      ]);
+
+      requestId = created.rows[0].id;
+
+      await client.query(`
+        INSERT INTO gph_support_messages
+          (request_id, sender_role, sender_user_id, message)
+        VALUES ($1, 'user', $2, $3)
+      `, [requestId, userId, ticket.description]);
+
+      await client.query("COMMIT");
       pending.delete(userId);
-
-      return ctx.reply(
-        B("✅ YOUR REQUEST HAS BEEN SENT") + "\n\n" +
-        B("Our support team has received your request."),
-        { parse_mode: "HTML" }
-      );
     } catch (err) {
-      console.error("[SUPPORT DELIVERY]", err.message);
-      return ctx.reply(
-        B("Could not send your request right now. Please try again later.")
-      );
+      await client.query("ROLLBACK").catch(() => {});
+      console.error("[SUPPORT SAVE]", err.message);
+      return ctx.reply(B("Could not save your request. Please try again later."));
+    } finally {
+      client.release();
     }
+
+    return ctx.reply(
+      B("✅ YOUR REQUEST HAS BEEN SUBMITTED") + "\n\n" +
+      B("Ticket ID: #") + B(requestId) + "\n" +
+      B("Our support team will contact you through this bot.") + "\n" +
+      B("Please note: replies to support messages are disabled."),
+      { parse_mode: "HTML" }
+    );
   });
 
   bot.action("SUPPORT:CANCEL", async ctx => {
@@ -168,9 +162,7 @@ function registerSupport(bot, ADMIN_ID, showHome) {
     if (description.startsWith("/")) return next();
 
     if (!description || description.length > 2000) {
-      return ctx.reply(
-        B("Please enter a description between 1 and 2000 characters.")
-      );
+      return ctx.reply(B("Please enter a description between 1 and 2000 characters."));
     }
 
     ticket.description = description;
@@ -180,15 +172,11 @@ function registerSupport(bot, ADMIN_ID, showHome) {
     return ctx.reply(
       B("📋 CONFIRM YOUR SUPPORT REQUEST") + "\n" +
       B("━━━━━━━━━━━━━━━━━━━━") + "\n\n" +
-      B("Category: ") + B(ticket.category) + "\n" +
-      B("Username: ") + B(ticket.username === "Not set" ? "Not set" : "@" + ticket.username) + "\n\n" +
+      B("Category: ") + B(ticket.category) + "\n\n" +
       B("Problem:") + "\n" +
       B(ticket.description) + "\n\n" +
-      B("Confirm to send this request to support."),
-      {
-        parse_mode: "HTML",
-        ...confirmKeyboard()
-      }
+      B("Confirm to submit your request. You cannot reply to the admin's response."),
+      { parse_mode: "HTML", ...confirmKeyboard() }
     );
   });
 }

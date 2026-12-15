@@ -15,54 +15,43 @@ function homeKeyboard() {
   return keyboard([
     [
       Markup.button.callback("👥 𝗔𝗟𝗟 𝗨𝗦𝗘𝗥𝗦", "OWNER:USERS:0"),
-      Markup.button.callback("💎 𝗣𝗥𝗘𝗠𝗜𝗨𝗠", "OWNER:PREMIUM:0")
-    ],
-    [
-      Markup.button.callback("➕ 𝗔𝗖𝗧𝗜𝗩𝗔𝗧𝗘", "OWNER:ACTIVATE"),
-      Markup.button.callback("➖ 𝗗𝗘𝗔𝗖𝗧𝗜𝗩𝗔𝗧𝗘", "OWNER:DEACTIVATE")
+      Markup.button.callback("📊 𝗦𝗧𝗔𝗧𝗜𝗦𝗧𝗜𝗖𝗦", "OWNER:STATS")
     ],
     [
       Markup.button.callback("🚫 𝗕𝗔𝗡 𝗨𝗦𝗘𝗥", "OWNER:BAN"),
       Markup.button.callback("🔓 𝗨𝗡𝗕𝗔𝗡 𝗨𝗦𝗘𝗥", "OWNER:UNBAN")
     ],
     [
-      Markup.button.callback("📢 𝗔𝗗𝗦 𝗢𝗙𝗙", "OWNER:ADSOFF"),
-      Markup.button.callback("📢 𝗔𝗗𝗦 𝗢𝗡", "OWNER:ADSON")
+      Markup.button.callback("📩 𝗦𝗨𝗣𝗣𝗢𝗥𝗧 𝗥𝗘𝗤𝗨𝗘𝗦𝗧𝗦", "OWNER:SUPPORT:LIST")
     ],
     [
-      Markup.button.callback("📊 𝗦𝗧𝗔𝗧𝗜𝗦𝗧𝗜𝗖𝗦", "OWNER:STATS"),
-      Markup.button.callback("🔄 𝗥𝗘𝗙𝗥𝗘𝗦𝗛", "OWNER:HOME")
+      Markup.button.callback("📢 𝗦𝗘𝗡𝗗 𝗠𝗘𝗦𝗦𝗔𝗚𝗘 𝗧𝗢 𝗔𝗟𝗟 𝗨𝗦𝗘𝗥𝗦", "OWNER:BROADCAST")
     ],
-    [Markup.button.callback("❌ 𝗖𝗟𝗢𝗦𝗘", "OWNER:CLOSE")]
+    [
+      Markup.button.callback("🔄 𝗥𝗘𝗙𝗥𝗘𝗦𝗛", "OWNER:HOME"),
+      Markup.button.callback("❌ 𝗖𝗟𝗢𝗦𝗘", "OWNER:CLOSE")
+    ]
   ]);
 }
 
-async function showHome(ctx, edit = false) {
-  const r = await pool.query(`
+async function getStats() {
+  const result = await pool.query(`
     SELECT
       COUNT(*)::int AS total,
-      COUNT(*) FILTER (WHERE is_banned)::int AS banned,
-      COUNT(*) FILTER (WHERE NOT ads_enabled)::int AS ads_off
+      COUNT(*) FILTER (WHERE is_banned)::int AS banned
     FROM gph_users
   `);
-  const p = await pool.query(`
-    SELECT
-      COUNT(*) FILTER (WHERE expires_at > NOW())::int AS active,
-      COUNT(*) FILTER (WHERE expires_at <= NOW())::int AS expired
-    FROM gph_ad_subscriptions
-  `);
+  return result.rows[0];
+}
 
-  const u = r.rows[0];
-  const premium = p.rows[0];
+async function showHome(ctx, edit = false) {
+  const stats = await getStats();
 
   const message =
     B("👑 OWNER ADMIN PANEL") + "\n" +
     B("━━━━━━━━━━━━━━━━━━━━") + "\n\n" +
-    B("👥 Total Registered Users: ") + B(u.total) + "\n" +
-    B("💎 Active Premium: ") + B(premium.active) + "\n" +
-    B("⌛ Expired Premium: ") + B(premium.expired) + "\n" +
-    B("🚫 Banned Users: ") + B(u.banned) + "\n" +
-    B("📢 Ads Disabled: ") + B(u.ads_off) + "\n\n" +
+    B("👥 Total Registered Users: ") + B(stats.total) + "\n" +
+    B("🚫 Banned Users: ") + B(stats.banned) + "\n\n" +
     B("Select an option below.");
 
   if (edit && ctx.callbackQuery?.message) {
@@ -71,15 +60,159 @@ async function showHome(ctx, edit = false) {
       ...homeKeyboard()
     });
   }
-  return ctx.reply(message, { parse_mode: "HTML", ...homeKeyboard() });
+
+  return ctx.reply(message, {
+    parse_mode: "HTML",
+    ...homeKeyboard()
+  });
+}
+
+async function showSupportList(ctx) {
+  const result = await pool.query(`
+    SELECT
+      r.id,
+      r.telegram_user_id,
+      r.username,
+      r.display_name,
+      r.category,
+      r.created_at,
+      COALESCE((
+        SELECT m.message
+        FROM gph_support_messages m
+        WHERE m.request_id = r.id
+          AND m.sender_role = 'user'
+        ORDER BY m.created_at ASC
+        LIMIT 1
+      ), 'No message') AS user_message
+    FROM gph_support_requests r
+    WHERE r.status = 'open'
+    ORDER BY r.updated_at DESC
+    LIMIT 20
+  `);
+
+  const currentMessageId = ctx.callbackQuery?.message?.message_id;
+  const previousIds = showSupportList.messageIds || [];
+
+  const header =
+    B("📩 SUPPORT INBOX") + "\n\n" +
+    B("Open requests: ") + B(result.rows.length) + "\n" +
+    B("Showing latest 20 open requests.") + "\n" +
+    B("Each request has its own Reply and Close buttons below.");
+
+  try {
+    await ctx.editMessageText(header, {
+      parse_mode: "HTML",
+      ...keyboard([
+        [
+          Markup.button.callback("⬅️ 𝗕𝗔𝗖𝗞", "OWNER:HOME"),
+          Markup.button.callback("🔄 𝗥𝗘𝗙𝗥𝗘𝗦𝗛", "OWNER:SUPPORT:LIST")
+        ]
+      ])
+    });
+  } catch (err) {
+    if (!String(err.message).includes("message is not modified")) {
+      throw err;
+    }
+  }
+
+  // Remove old ticket messages, but keep the message just changed into the header.
+  for (const messageId of previousIds) {
+    if (messageId === currentMessageId) continue;
+    try {
+      await ctx.telegram.deleteMessage(ctx.chat.id, messageId);
+    } catch (_) {}
+  }
+
+  showSupportList.messageIds = [];
+
+  if (!result.rows.length) {
+    return ctx.reply(B("There are no open support requests right now."), {
+      parse_mode: "HTML"
+    });
+  }
+
+  for (const ticket of result.rows) {
+    const message =
+      B("📩 SUPPORT REQUEST #") + B(ticket.id) + "\n\n" +
+      B("Name: ") + B(ticket.display_name || "Unknown") + "\n" +
+      B("Username: ") + B(ticket.username ? "@" + ticket.username : "Not set") + "\n" +
+      B("User ID: ") + B(ticket.telegram_user_id) + "\n" +
+      B("Category: ") + B(ticket.category) + "\n\n" +
+      B("USER MESSAGE:") + "\n" +
+      B(String(ticket.user_message).slice(0, 2500));
+
+    try {
+      const sent = await ctx.reply(message, {
+        parse_mode: "HTML",
+        ...keyboard([
+          [
+            Markup.button.callback(
+              "↩️ 𝗥𝗘𝗣𝗟𝗬 𝗧𝗢 𝗨𝗦𝗘𝗥",
+              "OWNER:SUPPORT:REPLY:" + ticket.id
+            )
+          ],
+          [
+            Markup.button.callback(
+              "🔒 𝗖𝗟𝗢𝗦𝗘 𝗥𝗘𝗤𝗨𝗘𝗦𝗧",
+              "OWNER:SUPPORT:CLOSE:" + ticket.id
+            )
+          ]
+        ])
+      });
+
+      showSupportList.messageIds.push(sent.message_id);
+    } catch (err) {
+      console.error("[SUPPORT INBOX MESSAGE]", ticket.id, err.message);
+    }
+  }
+}
+
+async function showUser(ctx, id) {
+  const result = await pool.query(`
+    SELECT telegram_user_id, username, display_name, is_banned
+    FROM gph_users
+    WHERE telegram_user_id = $1
+  `, [id]);
+
+  const user = result.rows[0];
+
+  if (!user) {
+    return ctx.editMessageText(B("User not found."), {
+      parse_mode: "HTML",
+      ...keyboard([
+        [Markup.button.callback("⬅️ 𝗨𝗦𝗘𝗥𝗦", "OWNER:USERS:0")],
+        [Markup.button.callback("🏠 𝗔𝗗𝗠𝗜𝗡 𝗛𝗢𝗠𝗘", "OWNER:HOME")]
+      ])
+    });
+  }
+
+  return ctx.editMessageText(
+    B("👤 USER DETAILS") + "\n\n" +
+    B("Name: ") + B(user.display_name || "Unknown") + "\n" +
+    B("Username: ") + B(user.username ? "@" + user.username : "Not set") + "\n" +
+    B("Telegram ID: ") + B(user.telegram_user_id) + "\n" +
+    B("Banned: ") + B(user.is_banned ? "YES" : "NO"),
+    {
+      parse_mode: "HTML",
+      ...keyboard([
+        [
+          Markup.button.callback("🚫 𝗕𝗔𝗡", "OWNER:DO:BAN:" + id),
+          Markup.button.callback("🔓 𝗨𝗡𝗕𝗔𝗡", "OWNER:DO:UNBAN:" + id)
+        ],
+        [Markup.button.callback("⬅️ 𝗨𝗦𝗘𝗥𝗦", "OWNER:USERS:0")],
+        [Markup.button.callback("🏠 𝗔𝗗𝗠𝗜𝗡 𝗛𝗢𝗠𝗘", "OWNER:HOME")]
+      ])
+    }
+  );
 }
 
 function registerAdmin(bot, ADMIN_ID) {
   const isOwner = ctx =>
-    ctx.from && String(ctx.from.id) === String(ADMIN_ID) &&
+    ctx.from &&
+    String(ctx.from.id) === String(ADMIN_ID) &&
     ctx.chat?.type === "private";
 
-  // Register users and block banned users before other handlers.
+  // Register private users and enforce bans.
   bot.use(async (ctx, next) => {
     if (!ctx.from || ctx.from.is_bot || !ctx.chat) return next();
 
@@ -105,9 +238,12 @@ function registerAdmin(bot, ADMIN_ID) {
             "SELECT is_banned FROM gph_users WHERE telegram_user_id = $1",
             [String(ctx.from.id)]
           );
+
           if (result.rows[0]?.is_banned) {
             if (ctx.callbackQuery) {
-              await ctx.answerCbQuery("Access restricted.", { show_alert: true });
+              await ctx.answerCbQuery("𝗔𝗰𝗰𝗲𝘀𝘀 𝗿𝗲𝘀𝘁𝗿𝗶𝗰𝘁𝗲𝗱.", {
+                show_alert: true
+              });
             } else if (ctx.message) {
               await ctx.reply(B("🚫 Your access to this bot is restricted."));
             }
@@ -118,11 +254,13 @@ function registerAdmin(bot, ADMIN_ID) {
         console.error("[USER REGISTRY]", err.message);
       }
     }
+
     return next();
   });
 
   bot.command("admin", async ctx => {
     if (!isOwner(ctx)) return;
+
     try {
       return await showHome(ctx);
     } catch (err) {
@@ -133,7 +271,7 @@ function registerAdmin(bot, ADMIN_ID) {
 
   bot.action(/^OWNER:(.+)$/, async ctx => {
     if (!isOwner(ctx)) {
-      return ctx.answerCbQuery("Owner only.", { show_alert: true });
+      return ctx.answerCbQuery("𝗢𝘄𝗻𝗲𝗿 𝗼𝗻𝗹𝘆.", { show_alert: true });
     }
 
     await ctx.answerCbQuery();
@@ -144,194 +282,278 @@ function registerAdmin(bot, ADMIN_ID) {
         return ctx.deleteMessage();
       }
 
-      if (action === "HOME") return showHome(ctx, true);
+      if (action === "HOME") {
+        return showHome(ctx, true);
+      }
 
-      if (action === "STATS") {
-        const r = await pool.query(`
-          SELECT
-            COUNT(*)::int AS total,
-            COUNT(*) FILTER (WHERE is_banned)::int AS banned,
-            COUNT(*) FILTER (WHERE ads_enabled)::int AS ads_on,
-            COUNT(*) FILTER (WHERE NOT ads_enabled)::int AS ads_off
-          FROM gph_users
-        `);
-        const p = await pool.query(`
-          SELECT
-            COUNT(*) FILTER (WHERE expires_at > NOW())::int AS active,
-            COUNT(*) FILTER (WHERE expires_at <= NOW())::int AS expired
-          FROM gph_ad_subscriptions
-        `);
-        const a = r.rows[0], pr = p.rows[0];
-        return ctx.editMessageText(
-          B("📊 BOT STATISTICS") + "\n\n" +
-          B("Total users: ") + B(a.total) + "\n" +
-          B("Active Premium: ") + B(pr.active) + "\n" +
-          B("Expired Premium: ") + B(pr.expired) + "\n" +
-          B("Banned: ") + B(a.banned) + "\n" +
-          B("Ads ON: ") + B(a.ads_on) + "\n" +
-          B("Ads OFF: ") + B(a.ads_off),
-          { parse_mode: "HTML", ...keyboard([
-            [Markup.button.callback("⬅️ 𝗕𝗔𝗖𝗞", "OWNER:HOME")]
-          ]) }
+      if (action === "CANCEL") {
+        pending.delete(String(ctx.from.id));
+        return showHome(ctx, true);
+      }
+
+      if (action === "SUPPORT:LIST") {
+        return showSupportList(ctx);
+      }
+
+      if (action.startsWith("SUPPORT:CLOSE:")) {
+        const id = Number(action.split(":")[2]);
+        if (!Number.isSafeInteger(id) || id <= 0) return;
+
+        await pool.query(`
+          UPDATE gph_support_requests
+          SET status = 'closed', updated_at = NOW()
+          WHERE id = $1
+        `, [id]);
+
+        return showSupportList(ctx);
+      }
+
+      if (action.startsWith("SUPPORT:REPLY:")) {
+        const id = Number(action.split(":")[2]);
+        if (!Number.isSafeInteger(id) || id <= 0) return;
+
+        const result = await pool.query(`
+          SELECT id, status
+          FROM gph_support_requests
+          WHERE id = $1
+        `, [id]);
+
+        if (!result.rows.length || result.rows[0].status !== "open") {
+          return ctx.reply(B("This support request is not open."));
+        }
+
+        pending.set(String(ctx.from.id), {
+          type: "SUPPORT_REPLY",
+          ticketId: id
+        });
+
+        return ctx.reply(
+          B("Send your reply for support request #") + B(id) + "\n" +
+          B("The message will be sent to the user."),
+          {
+            parse_mode: "HTML",
+            ...keyboard([
+              [Markup.button.callback("❌ 𝗖𝗔𝗡𝗖𝗘𝗟", "OWNER:CANCEL")]
+            ])
+          }
         );
       }
 
-      if (action.startsWith("USERS:") || action.startsWith("PREMIUM:")) {
-        const [kind, pageText] = action.split(":");
-        const page = Math.max(0, Number(pageText) || 0);
+      if (action.startsWith("SUPPORT:OPEN:")) {
+        const id = Number(action.split(":")[2]);
+        if (!Number.isSafeInteger(id) || id <= 0) {
+          return ctx.reply(B("Invalid support request ID."));
+        }
+
+        const result = await pool.query(`
+          SELECT id, telegram_user_id, username, display_name,
+                 category, status, created_at
+          FROM gph_support_requests
+          WHERE id = $1
+        `, [id]);
+
+        const ticket = result.rows[0];
+        if (!ticket) {
+          return ctx.reply(B("Support request not found."));
+        }
+
+        const messages = await pool.query(`
+          SELECT sender_role, message, created_at
+          FROM gph_support_messages
+          WHERE request_id = $1
+          ORDER BY created_at DESC
+          LIMIT 5
+        `, [id]);
+
+        const history = messages.rows.reverse().map(item =>
+          B(item.sender_role === "admin" ? "ADMIN: " : "USER: ") +
+          B(String(item.message).slice(0, 500))
+        ).join("\n\n");
+
+        return ctx.editMessageText(
+          B("📩 SUPPORT REQUEST #") + B(ticket.id) + "\n\n" +
+          B("Name: ") + B(ticket.display_name || "Unknown") + "\n" +
+          B("Username: ") + B(ticket.username ? "@" + ticket.username : "Not set") + "\n" +
+          B("User ID: ") + B(ticket.telegram_user_id) + "\n" +
+          B("Category: ") + B(ticket.category) + "\n" +
+          B("Status: ") + B(ticket.status) + "\n\n" +
+          B("MESSAGE HISTORY") + "\n" + (history || B("No messages")),
+          {
+            parse_mode: "HTML",
+            ...keyboard([
+              [Markup.button.callback("↩️ 𝗥𝗘𝗣𝗟𝗬 𝗧𝗢 𝗨𝗦𝗘𝗥", "OWNER:SUPPORT:REPLY:" + id)],
+              [Markup.button.callback("🔒 𝗖𝗟𝗢𝗦𝗘 𝗥𝗘𝗤𝗨𝗘𝗦𝗧", "OWNER:SUPPORT:CLOSE:" + id)],
+              [Markup.button.callback("⬅️ 𝗜𝗡𝗕𝗢𝗫", "OWNER:SUPPORT:LIST")]
+            ])
+          }
+        );
+      }
+
+      if (action === "BROADCAST") {
+        pending.set(String(ctx.from.id), { type: "BROADCAST_INPUT" });
+        return ctx.reply(
+          B("Send the announcement message. Maximum 3000 characters.") + "\n" +
+          B("You will get a preview before sending."),
+          {
+            parse_mode: "HTML",
+            ...keyboard([
+              [Markup.button.callback("❌ 𝗖𝗔𝗡𝗖𝗘𝗟", "OWNER:CANCEL")]
+            ])
+          }
+        );
+      }
+
+      if (action === "BROADCAST:SEND") {
+        const task = pending.get(String(ctx.from.id));
+        if (!task || task.type !== "BROADCAST_CONFIRM") {
+          return ctx.reply(B("Broadcast expired. Start again from the admin panel."));
+        }
+
+        pending.delete(String(ctx.from.id));
+
+        const recipients = await pool.query(`
+          SELECT telegram_user_id
+          FROM gph_users
+          WHERE is_banned = FALSE
+          ORDER BY telegram_user_id
+        `);
+
+        let sent = 0;
+        let failed = 0;
+        const users = recipients.rows;
+
+        for (let i = 0; i < users.length; i++) {
+          try {
+            await ctx.telegram.sendMessage(
+              String(users[i].telegram_user_id),
+              B("📢 ANNOUNCEMENT") + "\n\n" +
+              B(task.text) + "\n\n" +
+              B("Replies are not monitored."),
+              { parse_mode: "HTML" }
+            );
+            sent++;
+          } catch (err) {
+            failed++;
+          }
+
+          if ((i + 1) % 20 === 0 && i + 1 < users.length) {
+            await new Promise(resolve => setTimeout(resolve, 1000));
+          }
+        }
+
+        return ctx.reply(
+          B("📢 BROADCAST COMPLETED") + "\n\n" +
+          B("Total recipients: ") + B(users.length) + "\n" +
+          B("Successfully sent: ") + B(sent) + "\n" +
+          B("Failed: ") + B(failed),
+          { parse_mode: "HTML", ...homeKeyboard() }
+        );
+      }
+
+      if (action === "STATS") {
+        const stats = await getStats();
+
+        return ctx.editMessageText(
+          B("📊 BOT STATISTICS") + "\n\n" +
+          B("Total Registered Users: ") + B(stats.total) + "\n" +
+          B("Banned Users: ") + B(stats.banned),
+          {
+            parse_mode: "HTML",
+            ...keyboard([
+              [Markup.button.callback("⬅️ 𝗕𝗔𝗖𝗞", "OWNER:HOME")]
+            ])
+          }
+        );
+      }
+
+      if (action.startsWith("USERS:")) {
+        const page = Math.max(0, Number(action.split(":")[1]) || 0);
         const limit = 8;
         const offset = page * limit;
 
-        const result = kind === "PREMIUM"
-          ? await pool.query(`
-              SELECT u.telegram_user_id, u.username, u.display_name,
-                     u.is_banned, u.ads_enabled, s.expires_at
-              FROM gph_ad_subscriptions s
-              LEFT JOIN gph_users u USING (telegram_user_id)
-              WHERE s.expires_at > NOW()
-              ORDER BY s.expires_at DESC
-              LIMIT $1 OFFSET $2
-            `, [limit, offset])
-          : await pool.query(`
-              SELECT telegram_user_id, username, display_name,
-                     is_banned, ads_enabled, NULL AS expires_at
-              FROM gph_users
-              ORDER BY last_seen_at DESC
-              LIMIT $1 OFFSET $2
-            `, [limit, offset]);
+        const result = await pool.query(`
+          SELECT telegram_user_id, username, display_name, is_banned
+          FROM gph_users
+          ORDER BY last_seen_at DESC
+          LIMIT $1 OFFSET $2
+        `, [limit, offset]);
 
         const buttons = result.rows.map(user => [
           Markup.button.callback(
-            (user.is_banned ? "🚫 " : "👤 ") + String(user.telegram_user_id),
+            (user.is_banned ? "🚫 " : "👤 ") +
+              "𝗨𝗦𝗘𝗥 " + String(user.telegram_user_id),
             "OWNER:USER:" + user.telegram_user_id
           )
         ]);
 
         const nav = [];
-        if (page > 0) nav.push(Markup.button.callback("⬅️ 𝗣𝗥𝗘𝗩", `OWNER:${kind}:${page - 1}`));
-        if (result.rows.length === limit) nav.push(Markup.button.callback("𝗡𝗘𝗫𝗧 ➡️", `OWNER:${kind}:${page + 1}`));
-        if (nav.length) buttons.push(nav);
-        buttons.push([Markup.button.callback("⬅️ 𝗕𝗔𝗖𝗞", "OWNER:HOME")]);
 
-        const heading = kind === "PREMIUM" ? "💎 ACTIVE PREMIUM USERS" : "👥 REGISTERED USERS";
+        if (page > 0) {
+          nav.push(
+            Markup.button.callback("⬅️ 𝗣𝗥𝗘𝗩", `OWNER:USERS:${page - 1}`)
+          );
+        }
+
+        if (result.rows.length === limit) {
+          nav.push(
+            Markup.button.callback("𝗡𝗘𝗫𝗧 ➡️", `OWNER:USERS:${page + 1}`)
+          );
+        }
+
+        if (nav.length) buttons.push(nav);
+
+        buttons.push([
+          Markup.button.callback("⬅️ 𝗔𝗗𝗠𝗜𝗡 𝗛𝗢𝗠𝗘", "OWNER:HOME")
+        ]);
+
+        const list = result.rows.length
+          ? result.rows.map((user, i) =>
+              B(`${offset + i + 1}. ${user.display_name || "User"}`) +
+              "\n" + B("ID: ") + B(user.telegram_user_id) +
+              "\n" + B(user.is_banned ? "🚫 BANNED" : "✅ ACTIVE")
+            ).join("\n\n")
+          : B("No users found on this page.");
+
         return ctx.editMessageText(
-          B(heading) + "\n\n" +
-          (result.rows.length
-            ? result.rows.map((u, i) =>
-                B(`${offset + i + 1}. ${u.display_name || "User"}`) +
-                "\n" + B("ID: ") + B(u.telegram_user_id) +
-                " | " + B(u.is_banned ? "BANNED" : "ACTIVE") +
-                " | " + B(u.ads_enabled ? "ADS ON" : "ADS OFF")
-              ).join("\n\n")
-            : B("No users found on this page.")),
+          B("👥 REGISTERED USERS") + "\n\n" + list,
           { parse_mode: "HTML", ...keyboard(buttons) }
         );
       }
 
       if (action.startsWith("USER:")) {
         const id = action.slice(5);
-        const result = await pool.query(`
-          SELECT u.*, s.expires_at,
-                 (s.expires_at > NOW()) AS premium_active
-          FROM gph_users u
-          LEFT JOIN gph_ad_subscriptions s USING (telegram_user_id)
-          WHERE u.telegram_user_id = $1
-        `, [id]);
-        const u = result.rows[0];
-        if (!u) return ctx.reply(B("User not found."));
-
-        return ctx.editMessageText(
-          B("👤 USER MANAGEMENT") + "\n\n" +
-          B("Name: ") + B(u.display_name || "Unknown") + "\n" +
-          B("Username: ") + B(u.username ? "@" + u.username : "Not set") + "\n" +
-          B("ID: ") + B(id) + "\n" +
-          B("Premium: ") + B(u.premium_active ? "ACTIVE" : "INACTIVE") + "\n" +
-          B("Banned: ") + B(u.is_banned ? "YES" : "NO") + "\n" +
-          B("Ads: ") + B(u.ads_enabled ? "ENABLED" : "DISABLED"),
-          { parse_mode: "HTML", ...keyboard([
-            [
-              Markup.button.callback("💎 𝗔𝗖𝗧𝗜𝗩𝗔𝗧𝗘", "OWNER:DO:ACTIVATE:" + id),
-              Markup.button.callback("➖ 𝗗𝗘𝗔𝗖𝗧𝗜𝗩𝗔𝗧𝗘", "OWNER:DO:DEACTIVATE:" + id)
-            ],
-            [
-              Markup.button.callback("🚫 𝗕𝗔𝗡", "OWNER:DO:BAN:" + id),
-              Markup.button.callback("🔓 𝗨𝗡𝗕𝗔𝗡", "OWNER:DO:UNBAN:" + id)
-            ],
-            [
-              Markup.button.callback("📢 𝗔𝗗𝗦 𝗢𝗙𝗙", "OWNER:DO:ADSOFF:" + id),
-              Markup.button.callback("📢 𝗔𝗗𝗦 𝗢𝗡", "OWNER:DO:ADSON:" + id)
-            ],
-            [Markup.button.callback("⬅️ 𝗨𝗦𝗘𝗥𝗦", "OWNER:USERS:0")],
-            [Markup.button.callback("🏠 𝗔𝗗𝗠𝗜𝗡 𝗛𝗢𝗠𝗘", "OWNER:HOME")]
-          ]) }
-        );
+        if (!/^\d{5,20}$/.test(id)) return;
+        return showUser(ctx, id);
       }
 
       if (action.startsWith("DO:")) {
         const [, operation, id] = action.split(":");
+
         if (!/^\d{5,20}$/.test(id || "")) return;
+        if (!["BAN", "UNBAN"].includes(operation)) return;
 
-        if (operation === "ACTIVATE") {
-          await pool.query(`
-            INSERT INTO gph_ad_subscriptions
-              (telegram_user_id, activated_at, expires_at, activated_by)
-            VALUES ($1, NOW(), NOW() + INTERVAL '30 days', $2)
-            ON CONFLICT (telegram_user_id)
-            DO UPDATE SET activated_at = NOW(),
-                          expires_at = NOW() + INTERVAL '30 days',
-                          activated_by = EXCLUDED.activated_by
-          `, [id, ADMIN_ID]);
-        } else if (operation === "DEACTIVATE") {
-          await pool.query("DELETE FROM gph_ad_subscriptions WHERE telegram_user_id = $1", [id]);
-        } else if (operation === "BAN" || operation === "UNBAN") {
-          await pool.query(
-            "UPDATE gph_users SET is_banned = $2 WHERE telegram_user_id = $1",
-            [id, operation === "BAN"]
-          );
-        } else if (operation === "ADSOFF" || operation === "ADSON") {
-          await pool.query(
-            "UPDATE gph_users SET ads_enabled = $2 WHERE telegram_user_id = $1",
-            [id, operation === "ADSON"]
-          );
-        } else {
-          return;
-        }
+        await pool.query(`
+          UPDATE gph_users
+          SET is_banned = $2
+          WHERE telegram_user_id = $1
+        `, [id, operation === "BAN"]);
 
-        const result = await pool.query(`
-          SELECT u.*, s.expires_at,
-                 (s.expires_at > NOW()) AS premium_active
-          FROM gph_users u
-          LEFT JOIN gph_ad_subscriptions s USING (telegram_user_id)
-          WHERE u.telegram_user_id = $1
-        `, [id]);
-        const u = result.rows[0];
-        return ctx.editMessageText(
-          B("✅ USER UPDATED") + "\n\n" +
-          B("ID: ") + B(id) + "\n" +
-          B("Premium: ") + B(u.premium_active ? "ACTIVE" : "INACTIVE") + "\n" +
-          B("Banned: ") + B(u.is_banned ? "YES" : "NO") + "\n" +
-          B("Ads: ") + B(u.ads_enabled ? "ON" : "OFF"),
-          { parse_mode: "HTML", ...keyboard([
-            [Markup.button.callback("👤 𝗨𝗦𝗘𝗥 𝗗𝗘𝗧𝗔𝗜𝗟𝗦", "OWNER:USER:" + id)],
-            [Markup.button.callback("🏠 𝗔𝗗𝗠𝗜𝗡 𝗛𝗢𝗠𝗘", "OWNER:HOME")]
-          ]) }
-        );
+        return showUser(ctx, id);
       }
 
-      if (["ACTIVATE", "DEACTIVATE", "BAN", "UNBAN", "ADSOFF", "ADSON"].includes(action)) {
+      if (action === "BAN" || action === "UNBAN") {
         pending.set(String(ctx.from.id), action);
-        return ctx.reply(
+
+        return ctx.editMessageText(
           B("Send the Telegram User ID to continue.") + "\n" +
           B("Action: ") + B(action),
-          { parse_mode: "HTML", ...keyboard([
-            [Markup.button.callback("❌ 𝗖𝗔𝗡𝗖𝗘𝗟", "OWNER:CANCEL")]
-          ]) }
+          {
+            parse_mode: "HTML",
+            ...keyboard([
+              [Markup.button.callback("❌ 𝗖𝗔𝗡𝗖𝗘𝗟", "OWNER:CANCEL")]
+            ])
+          }
         );
-      }
-
-      if (action === "CANCEL") {
-        pending.delete(String(ctx.from.id));
-        return showHome(ctx);
       }
     } catch (err) {
       console.error("[ADMIN ACTION]", err.message);
@@ -341,42 +563,110 @@ function registerAdmin(bot, ADMIN_ID) {
 
   bot.on("text", async (ctx, next) => {
     if (!isOwner(ctx)) return next();
+
     const action = pending.get(String(ctx.from.id));
-    if (!action || ctx.message.text.startsWith("/")) return next();
+
+    if (!action || ctx.message.text.startsWith("/")) {
+      return next();
+    }
+
+    if (action && typeof action === "object" && action.type === "BROADCAST_INPUT") {
+      const message = ctx.message.text.trim();
+
+      if (!message || message.length > 3000) {
+        return ctx.reply(B("Message must contain 1–3000 characters."));
+      }
+
+      pending.set(String(ctx.from.id), {
+        type: "BROADCAST_CONFIRM",
+        text: message
+      });
+
+      return ctx.reply(
+        B("📢 BROADCAST PREVIEW") + "\n\n" +
+        B(message) + "\n\n" +
+        B("This will be sent to all registered, non-banned users.") + "\n" +
+        B("Confirm only when you are ready."),
+        {
+          parse_mode: "HTML",
+          ...keyboard([
+            [Markup.button.callback("✅ 𝗖𝗢𝗡𝗙𝗜𝗥𝗠 & 𝗦𝗘𝗡𝗗", "OWNER:BROADCAST:SEND")],
+            [Markup.button.callback("❌ 𝗖𝗔𝗡𝗖𝗘𝗟", "OWNER:CANCEL")]
+          ])
+        }
+      );
+    }
+
+    if (action && typeof action === "object" && action.type === "SUPPORT_REPLY") {
+      const message = ctx.message.text.trim();
+
+      if (!message || message.length > 3000) {
+        return ctx.reply(B("Reply must contain 1–3000 characters."));
+      }
+
+      pending.delete(String(ctx.from.id));
+
+      try {
+        const result = await pool.query(`
+          SELECT id, status, telegram_user_id
+          FROM gph_support_requests
+          WHERE id = $1
+        `, [action.ticketId]);
+
+        const ticket = result.rows[0];
+
+        if (!ticket || ticket.status !== "open") {
+          return ctx.reply(B("Ticket is no longer open. Reply cancelled."));
+        }
+
+        await pool.query(`
+          INSERT INTO gph_support_messages
+            (request_id, sender_role, sender_user_id, message)
+          VALUES ($1, 'admin', $2, $3)
+        `, [action.ticketId, ctx.from.id, message]);
+
+        await pool.query(`
+          UPDATE gph_support_requests
+          SET updated_at = NOW()
+          WHERE id = $1
+        `, [action.ticketId]);
+
+        await ctx.telegram.sendMessage(
+          String(ticket.telegram_user_id),
+          B("📩 SUPPORT TEAM REPLY") + "\n\n" +
+          B(message) + "\n\n" +
+          B("This is a one-way support response. Replies are disabled."),
+          { parse_mode: "HTML" }
+        );
+
+        return ctx.reply(B("Reply sent successfully."));
+      } catch (err) {
+        console.error("[SUPPORT REPLY]", err.message);
+        return ctx.reply(B("Reply could not be sent. Check the ticket before retrying."));
+      }
+    }
 
     const id = ctx.message.text.trim();
+
     if (!/^\d{5,20}$/.test(id)) {
       return ctx.reply(B("Please send a valid numeric Telegram User ID."));
     }
+
     pending.delete(String(ctx.from.id));
 
     try {
-      if (action === "ACTIVATE") {
-        await pool.query(`
-          INSERT INTO gph_ad_subscriptions
-            (telegram_user_id, activated_at, expires_at, activated_by)
-          VALUES ($1, NOW(), NOW() + INTERVAL '30 days', $2)
-          ON CONFLICT (telegram_user_id)
-          DO UPDATE SET activated_at = NOW(),
-                        expires_at = NOW() + INTERVAL '30 days',
-                        activated_by = EXCLUDED.activated_by
-        `, [id, ADMIN_ID]);
-      } else if (action === "DEACTIVATE") {
-        await pool.query("DELETE FROM gph_ad_subscriptions WHERE telegram_user_id = $1", [id]);
-      } else if (action === "BAN" || action === "UNBAN") {
-        await pool.query(`
-          INSERT INTO gph_users (telegram_user_id, is_banned)
-          VALUES ($1, $2)
-          ON CONFLICT (telegram_user_id)
-          DO UPDATE SET is_banned = EXCLUDED.is_banned
-        `, [id, action === "BAN"]);
-      } else if (action === "ADSOFF" || action === "ADSON") {
-        await pool.query(`
-          INSERT INTO gph_users (telegram_user_id, ads_enabled)
-          VALUES ($1, $2)
-          ON CONFLICT (telegram_user_id)
-          DO UPDATE SET ads_enabled = EXCLUDED.ads_enabled
-        `, [id, action === "ADSON"]);
+      const result = await pool.query(`
+        UPDATE gph_users
+        SET is_banned = $2
+        WHERE telegram_user_id = $1
+        RETURNING telegram_user_id
+      `, [id, action === "BAN"]);
+
+      if (!result.rows.length) {
+        return ctx.reply(
+          B("User not found in the registered users database."),
+          { ...homeKeyboard() }
+        );
       }
 
       return ctx.reply(

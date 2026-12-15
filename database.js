@@ -108,6 +108,38 @@ async function initDatabase() {
       ALTER TABLE gph_users
         ADD COLUMN IF NOT EXISTS ads_enabled BOOLEAN NOT NULL DEFAULT TRUE;
 
+      CREATE TABLE IF NOT EXISTS gph_support_requests (
+        id BIGSERIAL PRIMARY KEY,
+        telegram_user_id BIGINT NOT NULL,
+        username TEXT,
+        display_name TEXT NOT NULL DEFAULT '',
+        category TEXT NOT NULL,
+        status TEXT NOT NULL DEFAULT 'open'
+          CHECK (status IN ('open', 'closed')),
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+
+      CREATE TABLE IF NOT EXISTS gph_support_messages (
+        id BIGSERIAL PRIMARY KEY,
+        request_id BIGINT NOT NULL
+          REFERENCES gph_support_requests(id) ON DELETE CASCADE,
+        sender_role TEXT NOT NULL
+          CHECK (sender_role IN ('user', 'admin')),
+        sender_user_id BIGINT NOT NULL,
+        message TEXT NOT NULL,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+
+      CREATE INDEX IF NOT EXISTS gph_support_status_idx
+        ON gph_support_requests(status, updated_at DESC);
+
+      CREATE INDEX IF NOT EXISTS gph_support_user_idx
+        ON gph_support_requests(telegram_user_id, updated_at DESC);
+
+      CREATE INDEX IF NOT EXISTS gph_support_messages_request_idx
+        ON gph_support_messages(request_id, created_at);
+
       INSERT INTO gph_users (telegram_user_id, username, display_name)
       SELECT telegram_user_id, username, display_name
       FROM gph_advertisers
