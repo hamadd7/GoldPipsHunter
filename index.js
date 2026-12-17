@@ -320,13 +320,13 @@ const MARKET_PAIRS = [
   ["XAUUSD", "Gold", "🥇"],
   ["XAGUSD", "Silver", "🥈"],
   ["BTCUSD", "Bitcoin", "₿"],
-  ["AUDNZD", "AUD / NZD", "🇦🇺"],
-  ["EURUSD", "EUR / USD", "€"],
-  ["GBPUSD", "GBP / USD", "£"],
-  ["USDJPY", "USD / JPY", "¥"],
+  ["AUDNZD", "AUD / NZD", "🇦🇺🇳🇿"],
+  ["EURUSD", "EUR / USD", "🇪🇺"],
+  ["GBPUSD", "GBP / USD", "🇬🇧"],
+  ["USDJPY", "USD / JPY", "🇯🇵"],
   ["AUDUSD", "AUD / USD", "🇦🇺"],
-  ["USDCAD", "USD / CAD", "C$"],
-  ["USDCHF", "USD / CHF", "Fr"],
+  ["USDCAD", "USD / CAD", "🇨🇦"],
+  ["USDCHF", "USD / CHF", "🇨🇭"],
   ["NZDUSD", "NZD / USD", "🇳🇿"]
 ];
 
@@ -340,7 +340,7 @@ function marketPairKeyboard() {
   for (let i = 0; i < MARKET_PAIRS.length; i += 2) {
     const row = MARKET_PAIRS.slice(i, i + 2).map(pair =>
       Markup.button.callback(
-        unicodeBold(pair[2] + "  " + pair[0]),
+        pair[2] + "  " + unicodeBold(pair[0]),
         "MARKET:PAIR:" + pair[0]
       )
     );
@@ -462,7 +462,7 @@ async function showMarketQuote(ctx, symbol, edit = false) {
     const stale = quote.stale === true;
 
     const message =
-      "<b>📊 " + pair[1].toUpperCase() + "  |  " + pair[0] + "</b>\n" +
+      "<b>" + pair[2] + " " + unicodeBold(pair[0]) + "</b>\n" +
       "━━━━━━━━━━━━━━━━━━━━\n\n" +
       "<b>💰 CURRENT PRICE</b>\n" +
       "<b>" + marketPrice(quote.mid) + "</b>\n\n" +
@@ -491,7 +491,7 @@ async function showMarketQuote(ctx, symbol, edit = false) {
 
     const message =
       "<b>⚠️ MARKET DATA UNAVAILABLE</b>\n\n" +
-      "<b>Instrument:</b> " + symbol + "\n" +
+      "<b>Instrument:</b> " + unicodeBold(symbol) + "\n" +
       "<b>Reason:</b> Could not retrieve the latest quote.\n\n" +
       "<i>Please try again shortly.</i>";
 
