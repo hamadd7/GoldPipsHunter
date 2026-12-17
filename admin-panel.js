@@ -11,6 +11,25 @@ function keyboard(rows) {
   return Markup.inlineKeyboard(rows);
 }
 
+async function editPendingMessage(ctx, task, message, extra = {}) {
+  if (!task?.promptChatId || !task?.promptMessageId) {
+    return ctx.reply(message, { parse_mode: "HTML", ...extra });
+  }
+
+  try {
+    return await ctx.telegram.editMessageText(
+      task.promptChatId,
+      task.promptMessageId,
+      undefined,
+      message,
+      { parse_mode: "HTML", ...extra }
+    );
+  } catch (err) {
+    if (String(err.message).includes("message is not modified")) return;
+    throw err;
+  }
+}
+
 function homeKeyboard() {
   return keyboard([
     [
@@ -322,14 +341,18 @@ function registerAdmin(bot, ADMIN_ID) {
           return ctx.reply(B("This support request is not open."));
         }
 
-        pending.set(String(ctx.from.id), {
+        const task = {
           type: "SUPPORT_REPLY",
-          ticketId: id
-        });
+          ticketId: id,
+          promptChatId: ctx.chat.id,
+          promptMessageId: ctx.callbackQuery.message.message_id
+        };
+        pending.set(String(ctx.from.id), task);
 
-        return ctx.reply(
-          B("Send your reply for support request #") + B(id) + "\n" +
-          B("The message will be sent to the user."),
+        return ctx.editMessageText(
+          B("📩 SUPPORT REPLY") + "\n\n" +
+          B("Request: #") + B(id) + "\n" +
+          B("Send your reply below. It will be delivered to the user."),
           {
             parse_mode: "HTML",
             ...keyboard([
@@ -390,10 +413,18 @@ function registerAdmin(bot, ADMIN_ID) {
       }
 
       if (action === "BROADCAST") {
-        pending.set(String(ctx.from.id), { type: "BROADCAST_INPUT" });
-        return ctx.reply(
-          B("Send the announcement message. Maximum 3000 characters.") + "\n" +
-          B("You will get a preview before sending."),
+        const task = {
+          type: "BROADCAST_INPUT",
+          promptChatId: ctx.chat.id,
+          promptMessageId: ctx.callbackQuery.message.message_id
+        };
+        pending.set(String(ctx.from.id), task);
+
+        return ctx.editMessageText(
+          B("📢 NEW ANNOUNCEMENT") + "\n\n" +
+          B("Send the announcement text below.") + "\n" +
+          B("Maximum length: 3000 characters.") + "\n\n" +
+          B("A preview will appear before delivery."),
           {
             parse_mode: "HTML",
             ...keyboard([
@@ -406,7 +437,11 @@ function registerAdmin(bot, ADMIN_ID) {
       if (action === "BROADCAST:SEND") {
         const task = pending.get(String(ctx.from.id));
         if (!task || task.type !== "BROADCAST_CONFIRM") {
-          return ctx.reply(B("Broadcast expired. Start again from the admin panel."));
+          return ctx.editMessageText(
+            B("⚠️ BROADCAST EXPIRED") + "\n\n" +
+            B("Please start again from the Admin Panel."),
+            { parse_mode: "HTML", ...homeKeyboard() }
+          );
         }
 
         pending.delete(String(ctx.from.id));
@@ -441,12 +476,14 @@ function registerAdmin(bot, ADMIN_ID) {
           }
         }
 
-        return ctx.reply(
+        return editPendingMessage(
+          ctx,
+          task,
           B("📢 BROADCAST COMPLETED") + "\n\n" +
           B("Total recipients: ") + B(users.length) + "\n" +
           B("Successfully sent: ") + B(sent) + "\n" +
           B("Failed: ") + B(failed),
-          { parse_mode: "HTML", ...homeKeyboard() }
+          homeKeyboard()
         );
       }
 
@@ -542,11 +579,17 @@ function registerAdmin(bot, ADMIN_ID) {
       }
 
       if (action === "BAN" || action === "UNBAN") {
-        pending.set(String(ctx.from.id), action);
+        pending.set(String(ctx.from.id), {
+          type: "USER_ACTION",
+          action,
+          promptChatId: ctx.chat.id,
+          promptMessageId: ctx.callbackQuery.message.message_id
+        });
 
         return ctx.editMessageText(
-          B("Send the Telegram User ID to continue.") + "\n" +
-          B("Action: ") + B(action),
+          B("👤 USER ACCOUNT ACTION") + "\n\n" +
+          B("Action: ") + B(action) + "\n" +
+          B("Send the Telegram User ID below."),
           {
             parse_mode: "HTML",
             ...keyboard([
@@ -564,72 +607,89 @@ function registerAdmin(bot, ADMIN_ID) {
   bot.on("text", async (ctx, next) => {
     if (!isOwner(ctx)) return next();
 
-    const action = pending.get(String(ctx.from.id));
+    const userId = String(ctx.from.id);
+    const task = pending.get(userId);
 
-    if (!action || ctx.message.text.startsWith("/")) {
-      return next();
-    }
+    if (!task || ctx.message.text.startsWith("/")) return next();
 
-    if (action && typeof action === "object" && action.type === "BROADCAST_INPUT") {
+    if (task.type === "BROADCAST_INPUT") {
       const message = ctx.message.text.trim();
 
       if (!message || message.length > 3000) {
-        return ctx.reply(B("Message must contain 1–3000 characters."));
+        return editPendingMessage(
+          ctx, task,
+          B("⚠️ INVALID ANNOUNCEMENT") + "\n\n" +
+          B("Please send a message containing 1–3000 characters."),
+          keyboard([
+            [Markup.button.callback("❌ 𝗖𝗔𝗡𝗖𝗘𝗟", "OWNER:CANCEL")]
+          ])
+        );
       }
 
-      pending.set(String(ctx.from.id), {
+      pending.set(userId, {
+        ...task,
         type: "BROADCAST_CONFIRM",
         text: message
       });
 
-      return ctx.reply(
+      return editPendingMessage(
+        ctx, task,
         B("📢 BROADCAST PREVIEW") + "\n\n" +
         B(message) + "\n\n" +
         B("This will be sent to all registered, non-banned users.") + "\n" +
         B("Confirm only when you are ready."),
-        {
-          parse_mode: "HTML",
-          ...keyboard([
-            [Markup.button.callback("✅ 𝗖𝗢𝗡𝗙𝗜𝗥𝗠 & 𝗦𝗘𝗡𝗗", "OWNER:BROADCAST:SEND")],
-            [Markup.button.callback("❌ 𝗖𝗔𝗡𝗖𝗘𝗟", "OWNER:CANCEL")]
-          ])
-        }
+        keyboard([
+          [Markup.button.callback("✅ 𝗖𝗢𝗡𝗙𝗜𝗥𝗠 & 𝗦𝗘𝗡𝗗", "OWNER:BROADCAST:SEND")],
+          [Markup.button.callback("❌ 𝗖𝗔𝗡𝗖𝗘𝗟", "OWNER:CANCEL")]
+        ])
       );
     }
 
-    if (action && typeof action === "object" && action.type === "SUPPORT_REPLY") {
+    if (task.type === "SUPPORT_REPLY") {
       const message = ctx.message.text.trim();
 
       if (!message || message.length > 3000) {
-        return ctx.reply(B("Reply must contain 1–3000 characters."));
+        return editPendingMessage(
+          ctx, task,
+          B("⚠️ INVALID REPLY") + "\n\n" +
+          B("Please send a reply containing 1–3000 characters."),
+          keyboard([
+            [Markup.button.callback("❌ 𝗖𝗔𝗡𝗖𝗘𝗟", "OWNER:CANCEL")]
+          ])
+        );
       }
 
-      pending.delete(String(ctx.from.id));
+      pending.delete(userId);
 
       try {
         const result = await pool.query(`
           SELECT id, status, telegram_user_id
           FROM gph_support_requests
           WHERE id = $1
-        `, [action.ticketId]);
+        `, [task.ticketId]);
 
         const ticket = result.rows[0];
 
         if (!ticket || ticket.status !== "open") {
-          return ctx.reply(B("Ticket is no longer open. Reply cancelled."));
+          return editPendingMessage(
+            ctx, task,
+            B("⚠️ SUPPORT REQUEST CLOSED") + "\n\n" +
+            B("This ticket is no longer open. No reply was sent."),
+            homeKeyboard()
+          );
         }
 
         await pool.query(`
           INSERT INTO gph_support_messages
             (request_id, sender_role, sender_user_id, message)
           VALUES ($1, 'admin', $2, $3)
-        `, [action.ticketId, ctx.from.id, message]);
+        `, [task.ticketId, ctx.from.id, message]);
 
         await pool.query(`
           UPDATE gph_support_requests
           SET updated_at = NOW()
           WHERE id = $1
-        `, [action.ticketId]);
+        `, [task.ticketId]);
 
         await ctx.telegram.sendMessage(
           String(ticket.telegram_user_id),
@@ -639,20 +699,39 @@ function registerAdmin(bot, ADMIN_ID) {
           { parse_mode: "HTML" }
         );
 
-        return ctx.reply(B("Reply sent successfully."));
+        return editPendingMessage(
+          ctx, task,
+          B("✅ SUPPORT REPLY SENT") + "\n\n" +
+          B("Request: #") + B(task.ticketId),
+          homeKeyboard()
+        );
       } catch (err) {
         console.error("[SUPPORT REPLY]", err.message);
-        return ctx.reply(B("Reply could not be sent. Check the ticket before retrying."));
+        return editPendingMessage(
+          ctx, task,
+          B("⚠️ REPLY COULD NOT BE CONFIRMED") + "\n\n" +
+          B("Check the ticket history before trying again."),
+          homeKeyboard()
+        );
       }
     }
+
+    if (task.type !== "USER_ACTION") return next();
 
     const id = ctx.message.text.trim();
 
     if (!/^\d{5,20}$/.test(id)) {
-      return ctx.reply(B("Please send a valid numeric Telegram User ID."));
+      return editPendingMessage(
+        ctx, task,
+        B("⚠️ INVALID USER ID") + "\n\n" +
+        B("Please send a valid numeric Telegram User ID."),
+        keyboard([
+          [Markup.button.callback("❌ 𝗖𝗔𝗡𝗖𝗘𝗟", "OWNER:CANCEL")]
+        ])
+      );
     }
 
-    pending.delete(String(ctx.from.id));
+    pending.delete(userId);
 
     try {
       const result = await pool.query(`
@@ -660,24 +739,32 @@ function registerAdmin(bot, ADMIN_ID) {
         SET is_banned = $2
         WHERE telegram_user_id = $1
         RETURNING telegram_user_id
-      `, [id, action === "BAN"]);
+      `, [id, task.action === "BAN"]);
 
       if (!result.rows.length) {
-        return ctx.reply(
-          B("User not found in the registered users database."),
-          { ...homeKeyboard() }
+        return editPendingMessage(
+          ctx, task,
+          B("⚠️ USER NOT FOUND") + "\n\n" +
+          B("This user is not registered in the database."),
+          homeKeyboard()
         );
       }
 
-      return ctx.reply(
-        B("✅ ACTION COMPLETED") + "\n" +
+      return editPendingMessage(
+        ctx, task,
+        B("✅ ACTION COMPLETED") + "\n\n" +
         B("User ID: ") + B(id) + "\n" +
-        B("Action: ") + B(action),
-        { parse_mode: "HTML", ...homeKeyboard() }
+        B("Action: ") + B(task.action),
+        homeKeyboard()
       );
     } catch (err) {
       console.error("[ADMIN INPUT]", err.message);
-      return ctx.reply(B("Could not complete the action."));
+      return editPendingMessage(
+        ctx, task,
+        B("⚠️ ACTION COULD NOT BE COMPLETED") + "\n\n" +
+        B("Please try again from the Admin Panel."),
+        homeKeyboard()
+      );
     }
   });
 }

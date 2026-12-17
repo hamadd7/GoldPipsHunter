@@ -13,7 +13,13 @@ if (!token || !ADMIN_ID) {
 const bot = new Telegraf(token);
 
 bot.use(async (ctx, next) => {
-  const wrap = value => "<b>" + String(value) + "</b>";
+  const wrap = value => {
+    const text = String(value);
+    const hasHtmlFormatting =
+      /<\/?(?:b|strong|i|em|u|s|code|pre|a)(?:\s|>)/i.test(text);
+
+    return hasHtmlFormatting ? text : "<b>" + text + "</b>";
+  };;
 
   if (typeof ctx.reply === "function") {
     const original = ctx.reply.bind(ctx);

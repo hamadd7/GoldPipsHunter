@@ -140,6 +140,13 @@ async function initDatabase() {
         PRIMARY KEY (chat_id, tool_key)
       );
 
+      CREATE TABLE IF NOT EXISTS gph_tool_sessions (
+        user_id BIGINT PRIMARY KEY,
+        private_chat_id BIGINT NOT NULL,
+        message_id BIGINT NOT NULL,
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+
       CREATE INDEX IF NOT EXISTS gph_support_status_idx
         ON gph_support_requests(status, updated_at DESC);
 

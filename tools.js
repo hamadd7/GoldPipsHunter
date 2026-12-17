@@ -43,8 +43,22 @@ function permissionKeyboard(chatId) {
 }
 
 function permissionMessage() {
-  return B("Please allow this permission:") +
-    "\n𝗜𝗡𝗩𝗜𝗧𝗘 𝗨𝗦𝗘𝗥𝗦";
+  return B("⚠️ PERMISSION REQUIRED") + "\n\n" +
+    B("To activate Auto Approve Join Requests, grant the bot this administrator permission:") +
+    "\n\n" +
+    "<b><code>Invite Users</code></b>" +
+    "\n\n" +
+    B("Once granted, select Check Permissions below.");
+}
+
+function activeMessage() {
+  return B("✅ AUTO APPROVE IS ACTIVE") + "\n\n" +
+    B("The required permission has been verified. New join requests will now be handled automatically.");
+}
+
+function waitingMessage() {
+  return B("⏳ PERMISSION NOT DETECTED") + "\n\n" +
+    B("The required administrator permission is not available yet. Grant Invite Users to the bot, then check again.");
 }
 
 async function saveSetting(chatId, enabled, userId = null) {
@@ -60,6 +74,48 @@ async function saveSetting(chatId, enabled, userId = null) {
   `, [String(chatId), TOOL_KEY, enabled, userId ? String(userId) : null]);
 }
 
+async function saveSetupSession(userId, privateChatId, messageId) {
+  await pool.query(`
+    INSERT INTO gph_tool_sessions
+      (user_id, private_chat_id, message_id, updated_at)
+    VALUES ($1, $2, $3, NOW())
+    ON CONFLICT (user_id)
+    DO UPDATE SET
+      private_chat_id = EXCLUDED.private_chat_id,
+      message_id = EXCLUDED.message_id,
+      updated_at = NOW()
+  `, [String(userId), String(privateChatId), messageId]);
+}
+
+async function getSetupSession(userId) {
+  const result = await pool.query(`
+    SELECT private_chat_id, message_id
+    FROM gph_tool_sessions
+    WHERE user_id = $1
+    LIMIT 1
+  `, [String(userId)]);
+
+  return result.rows[0] || null;
+}
+
+async function updateSetupMessage(ctx, userId, message, extra = {}) {
+  const session = await getSetupSession(userId);
+  if (!session) {
+    console.warn("[TOOLS] No saved setup message for user:", userId);
+    return false;
+  }
+
+  await ctx.telegram.editMessageText(
+    session.private_chat_id,
+    Number(session.message_id),
+    undefined,
+    message,
+    { parse_mode: "HTML", ...extra }
+  );
+
+  return true;
+}
+
 async function botCanApprove(ctx, chatId) {
   const me = await ctx.telegram.getMe();
   const member = await ctx.telegram.getChatMember(chatId, me.id);
@@ -73,25 +129,10 @@ async function userIsChatAdmin(ctx, chatId, userId) {
   return member.status === "creator" || member.status === "administrator";
 }
 
-async function sendPermissionPrompt(ctx, userId, chatId) {
-  try {
-    await ctx.telegram.sendMessage(
-      userId,
-      permissionMessage(),
-      {
-        parse_mode: "HTML",
-        ...permissionKeyboard(chatId)
-      }
-    );
-  } catch (err) {
-    console.error("[TOOLS PERMISSION DM]", err.message);
-  }
-}
-
 function registerTools(bot) {
   bot.command("tools", ctx => ctx.reply(
-    B("🛠️ CHNL & GRPS TOOLS") + "\n\n" +
-    B("Explore tools for managing your Telegram channels and groups."),
+    B("🛠️ CHANNEL & GROUP TOOLS") + "\n\n" +
+    B("Manage your Telegram channels and groups with the available tools."),
     { parse_mode: "HTML", ...entryKeyboard() }
   ));
 
@@ -99,7 +140,7 @@ function registerTools(bot) {
     await ctx.answerCbQuery();
     return ctx.editMessageText(
       B("🛠️ CHANNEL & GROUP TOOLS") + "\n\n" +
-      B("Select an available tool."),
+      B("Select a tool to continue."),
       { parse_mode: "HTML", ...listKeyboard() }
     );
   });
@@ -107,8 +148,8 @@ function registerTools(bot) {
   bot.action("TOOLS:BACK", async ctx => {
     await ctx.answerCbQuery();
     return ctx.editMessageText(
-      B("🛠️ CHNL & GRPS TOOLS") + "\n\n" +
-      B("Explore tools for managing your Telegram channels and groups."),
+      B("🛠️ CHANNEL & GROUP TOOLS") + "\n\n" +
+      B("Manage your Telegram channels and groups with the available tools."),
       { parse_mode: "HTML", ...entryKeyboard() }
     );
   });
@@ -118,12 +159,19 @@ function registerTools(bot) {
 
     try {
       const me = await ctx.telegram.getMe();
+      const message = ctx.callbackQuery.message;
+
+      await saveSetupSession(
+        ctx.from.id,
+        ctx.chat.id,
+        message.message_id
+      );
 
       return ctx.editMessageText(
         B("⚙️ AUTO APPROVE JOIN REQUESTS") + "\n\n" +
-        B("Automatically approves new join requests in the selected channel or group.") +
+        B("Automatically manage new join requests in your selected channel or group.") +
         "\n\n" +
-        B("Choose where you want to add the bot:"),
+        B("Select where you want to add the bot:"),
         {
           parse_mode: "HTML",
           ...autoKeyboard(me.username)
@@ -131,7 +179,10 @@ function registerTools(bot) {
       );
     } catch (err) {
       console.error("[TOOLS OPEN AUTO]", err.message);
-      return ctx.reply(B("Could not open this tool. Please try again."));
+      return ctx.editMessageText(
+        B("Unable to open this tool. Please try again."),
+        { parse_mode: "HTML", ...listKeyboard() }
+      );
     }
   });
 
@@ -141,15 +192,15 @@ function registerTools(bot) {
     try {
       if (!(await userIsChatAdmin(ctx, chatId, ctx.from.id))) {
         return ctx.answerCbQuery(
-          "Only a channel or group administrator can check this permission.",
+          "Only a channel or group administrator can verify this permission.",
           { show_alert: true }
         );
       }
 
       if (!(await botCanApprove(ctx, chatId))) {
-        await ctx.answerCbQuery("Permission is still missing.");
+        await ctx.answerCbQuery("Permission has not been detected yet.");
         return ctx.editMessageText(
-          permissionMessage(),
+          waitingMessage(),
           {
             parse_mode: "HTML",
             ...permissionKeyboard(chatId)
@@ -158,17 +209,19 @@ function registerTools(bot) {
       }
 
       await saveSetting(chatId, true, ctx.from.id);
-      await ctx.answerCbQuery("Permission verified!");
+      await ctx.answerCbQuery("Permission verified successfully.");
 
       return ctx.editMessageText(
-        B("✅ AUTO APPROVE IS ACTIVE") + "\n\n" +
-        B("The required permission has been verified. Join requests will now be automatically approved."),
+        activeMessage(),
         { parse_mode: "HTML" }
       );
     } catch (err) {
       console.error("[TOOLS CHECK]", err.message);
       try {
-        await ctx.answerCbQuery("Could not check permissions. Please try again.");
+        await ctx.answerCbQuery(
+          "Unable to verify permissions. Please try again.",
+          { show_alert: true }
+        );
       } catch (_) {}
     }
   });
@@ -180,37 +233,49 @@ function registerTools(bot) {
     const chat = update.chat;
     const newMember = update.new_chat_member;
     const status = newMember.status;
+    const addedBy = update.from && update.from.id;
 
     if (!["channel", "group", "supergroup"].includes(chat.type)) return;
 
     try {
       if (status === "left" || status === "kicked") {
-        await saveSetting(chat.id, false, update.from && update.from.id);
+        await saveSetting(chat.id, false, addedBy);
         return;
       }
 
       if (!["member", "administrator"].includes(status)) return;
 
       if (status === "administrator" && newMember.can_invite_users === true) {
-        await saveSetting(chat.id, true, update.from && update.from.id);
+        await saveSetting(chat.id, true, addedBy);
 
-        try {
-          await ctx.telegram.sendMessage(
-            update.from.id,
-            B("✅ AUTO APPROVE IS ACTIVE") + "\n\n" +
-            B("The bot has the required permission. Join requests will now be automatically approved."),
-            { parse_mode: "HTML" }
-          );
-        } catch (err) {
-          console.error("[TOOLS ACTIVATION DM]", err.message);
+        if (addedBy) {
+          try {
+            await updateSetupMessage(
+              ctx,
+              addedBy,
+              activeMessage()
+            );
+          } catch (err) {
+            console.error("[TOOLS UPDATE ACTIVE MESSAGE]", err.message);
+          }
         }
 
         return;
       }
 
-      if (update.from && update.from.id) {
-        await saveSetting(chat.id, false, update.from.id);
-        await sendPermissionPrompt(ctx, update.from.id, chat.id);
+      await saveSetting(chat.id, false, addedBy);
+
+      if (addedBy) {
+        try {
+          await updateSetupMessage(
+            ctx,
+            addedBy,
+            permissionMessage(),
+            permissionKeyboard(chat.id)
+          );
+        } catch (err) {
+          console.error("[TOOLS UPDATE PERMISSION MESSAGE]", err.message);
+        }
       }
     } catch (err) {
       console.error("[TOOLS MEMBERSHIP UPDATE]", err.message);
@@ -228,17 +293,14 @@ function registerTools(bot) {
       }
 
       if (!(await botCanApprove(ctx, ctx.chat.id))) {
-        return ctx.reply(
-          permissionMessage(),
-          { parse_mode: "HTML" }
-        );
+        return ctx.reply(permissionMessage(), { parse_mode: "HTML" });
       }
 
       await saveSetting(ctx.chat.id, true, ctx.from.id);
-      return ctx.reply(B("✅ AUTO APPROVE IS ACTIVE"));
+      return ctx.reply(activeMessage(), { parse_mode: "HTML" });
     } catch (err) {
       console.error("[TOOLS ENABLE]", err.message);
-      return ctx.reply(B("Could not enable the tool. Please try again."));
+      return ctx.reply(B("Unable to enable this tool. Please try again."));
     }
   });
 
@@ -256,7 +318,7 @@ function registerTools(bot) {
       return ctx.reply(B("⏸️ AUTO APPROVE JOIN REQUESTS DISABLED"));
     } catch (err) {
       console.error("[TOOLS DISABLE]", err.message);
-      return ctx.reply(B("Could not disable the tool. Please try again."));
+      return ctx.reply(B("Unable to disable this tool. Please try again."));
     }
   });
 
