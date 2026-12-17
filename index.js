@@ -573,7 +573,7 @@ initDatabase().then(() => bot.launch({
 
     const expectedOwner = [
       "/start", "/help", "/about", "/support",
-      "/markets", "/admin"
+      "/markets", "/tools", "/admin"
     ];
 
     const missing = expectedOwner.filter(command =>
