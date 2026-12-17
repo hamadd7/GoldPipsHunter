@@ -46,7 +46,7 @@ function permissionMessage() {
   return B("⚠️ PERMISSION REQUIRED") + "\n\n" +
     B("To activate Auto Approve Join Requests, grant the bot this administrator permission:") +
     "\n\n" +
-    "<b><code>Invite Users</code></b>" +
+    B("Invite Users") +
     "\n\n" +
     B("Once granted, select Check Permissions below.");
 }
@@ -131,15 +131,14 @@ async function userIsChatAdmin(ctx, chatId, userId) {
 
 function registerTools(bot) {
   bot.command("tools", ctx => ctx.reply(
-    B("🛠️ CHANNEL & GROUP TOOLS") + "\n\n" +
-    B("Manage your Telegram channels and groups with the available tools."),
+    "<b>𝗘𝗫𝗣𝗟𝗢𝗥𝗘 𝗧𝗘𝗟𝗘𝗚𝗥𝗔𝗠 𝗧𝗢𝗢𝗟𝗦</b>",
     { parse_mode: "HTML", ...entryKeyboard() }
   ));
 
   bot.action("TOOLS:OPEN", async ctx => {
     await ctx.answerCbQuery();
     return ctx.editMessageText(
-      B("🛠️ CHANNEL & GROUP TOOLS") + "\n\n" +
+      "<b>𝗘𝗫𝗣𝗟𝗢𝗥𝗘 𝗧𝗘𝗟𝗘𝗚𝗥𝗔𝗠 𝗧𝗢𝗢𝗟𝗦</b>" + "\n\n" +
       B("Select a tool to continue."),
       { parse_mode: "HTML", ...listKeyboard() }
     );
@@ -148,8 +147,7 @@ function registerTools(bot) {
   bot.action("TOOLS:BACK", async ctx => {
     await ctx.answerCbQuery();
     return ctx.editMessageText(
-      B("🛠️ CHANNEL & GROUP TOOLS") + "\n\n" +
-      B("Manage your Telegram channels and groups with the available tools."),
+      "<b>𝗘𝗫𝗣𝗟𝗢𝗥𝗘 𝗧𝗘𝗟𝗘𝗚𝗥𝗔𝗠 𝗧𝗢𝗢𝗟𝗦</b>",
       { parse_mode: "HTML", ...entryKeyboard() }
     );
   });
@@ -192,13 +190,13 @@ function registerTools(bot) {
     try {
       if (!(await userIsChatAdmin(ctx, chatId, ctx.from.id))) {
         return ctx.answerCbQuery(
-          "Only a channel or group administrator can verify this permission.",
+          B("Only a channel or group administrator can verify this permission."),
           { show_alert: true }
         );
       }
 
       if (!(await botCanApprove(ctx, chatId))) {
-        await ctx.answerCbQuery("Permission has not been detected yet.");
+        await ctx.answerCbQuery(B("Permission has not been detected yet."));
         return ctx.editMessageText(
           waitingMessage(),
           {
@@ -209,7 +207,7 @@ function registerTools(bot) {
       }
 
       await saveSetting(chatId, true, ctx.from.id);
-      await ctx.answerCbQuery("Permission verified successfully.");
+      await ctx.answerCbQuery(B("Permission verified successfully."));
 
       return ctx.editMessageText(
         activeMessage(),
@@ -219,7 +217,7 @@ function registerTools(bot) {
       console.error("[TOOLS CHECK]", err.message);
       try {
         await ctx.answerCbQuery(
-          "Unable to verify permissions. Please try again.",
+          B("Unable to verify permissions. Please try again."),
           { show_alert: true }
         );
       } catch (_) {}
