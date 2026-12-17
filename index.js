@@ -153,9 +153,11 @@ function escapeHtml(value) {
 }
 
 function unicodeBold(value) {
-  return String(value).replace(/[A-Z]/g, ch =>
-    String.fromCodePoint(0x1D5D4 + ch.charCodeAt(0) - 65)
-  );
+  return String(value).replace(/[A-Za-z]/g, ch => {
+    const code = ch.charCodeAt(0);
+    const base = code >= 65 && code <= 90 ? 0x1D5D4 : 0x1D5EE;
+    return String.fromCodePoint(base + code - (code >= 65 && code <= 90 ? 65 : 97));
+  });
 }
 
 function mainKeyboard() {
@@ -540,16 +542,16 @@ initDatabase().then(() => bot.launch({
   console.log("Gold Pips Hunter online.");
 
   const publicCommands = [
-    { command: "start", description: unicodeBold("OPEN GOLD PIPS HUNTER MAIN MENU") },
-    { command: "help", description: unicodeBold("OPEN HELP CENTER") },
-    { command: "about", description: unicodeBold("ABOUT GOLD PIPS HUNTER") },
-    { command: "support", description: unicodeBold("CONTACT SUPPORT") },
-    { command: "markets", description: unicodeBold("LIVE MARKET CHECKER") },
-    { command: "tools", description: unicodeBold("EXPLORE TELEGRAM TOOLS") }
+    { command: "start", description: unicodeBold("Open Gph Main Menu") },
+    { command: "help", description: unicodeBold("Open Help Center") },
+    { command: "about", description: unicodeBold("About Gold Pips Hunter") },
+    { command: "support", description: unicodeBold("Contact Support") },
+    { command: "markets", description: unicodeBold("Live Market Checker") },
+    { command: "tools", description: unicodeBold("Explore Telegram Tools") }
   ];
 
   const adminCommands = [
-    { command: "admin", description: unicodeBold("OPEN OWNER ADMIN PANEL") }
+    { command: "admin", description: unicodeBold("Open Owner Admin Panel") }
   ];
 
   await bot.telegram.setMyCommands([], {
