@@ -158,9 +158,9 @@ function mainKeyboard() {
 
 const pages = {
   ABOUT: {
-    title: "👑 ABOUT GOLD PIPS HUNTER",
+    title: "👑 ABOUT 𝗚𝗢𝗟𝗗 𝗣𝗜𝗣𝗦 𝗛𝗨𝗡𝗧𝗘𝗥",
     body:
-      "Welcome to <b>GOLD PIPS HUNTER</b>!\n\n" +
+      "Welcome to <b>𝗚𝗢𝗟𝗗 𝗣𝗜𝗣𝗦 𝗛𝗨𝗡𝗧𝗘𝗥</b>!\n\n" +
       "✨ Your hub for gold-market updates and educational content.\n\n" +
       "📊 Market information\n" +
       "📚 Trading education\n" +
@@ -168,12 +168,12 @@ const pages = {
       "⚠️ Information is educational only. Trading involves risk and no profit is guaranteed."
   },
   HELP: {
-    title: "📚 GPH HELP CENTER",
+    title: "📚 𝗚𝗣𝗛 HELP CENTER",
     body:
       "Welcome to the help center!\n\n" +
       "🏠 /start — Main menu\n" +
       "📚 /help — Help center\n" +
-      "👑 /about — About GPH\n" +
+      "👑 /about — About 𝗚𝗣𝗛\n" +
       "🆔 /id — Your Telegram ID\n" +
       "💬 /support — Contact support\n" +
       "📊 /market — Live market checker\n\n" +
@@ -185,7 +185,7 @@ const pages = {
   },
   TERMS: {
     title: "📜 TERMS OF USE",
-    body: "Please review the official terms before using GOLD PIPS HUNTER."
+    body: "Please review the official terms before using 𝗚𝗢𝗟𝗗 𝗣𝗜𝗣𝗦 𝗛𝗨𝗡𝗧𝗘𝗥."
   }
 };
 
@@ -193,10 +193,10 @@ async function showHome(ctx, edit = false) {
   const name = escapeHtml(ctx.from?.first_name || "Trader");
 
   const message =
-    "✦ <b>GOLD PIPS HUNTER</b> ✦\n" +
+    "✦ <b>𝗚𝗢𝗟𝗗 𝗣𝗜𝗣𝗦 𝗛𝗨𝗡𝗧𝗘𝗥</b> ✦\n" +
     "━━━━━━━━━━━━━━━━━━━━\n\n" +
     "👋 <b>Welcome, " + name + "!</b>\n\n" +
-    "✨ Welcome to your GPH control center.\n\n" +
+    "✨ Welcome to your 𝗚𝗣𝗛 control center.\n\n" +
     "📊 Market updates\n" +
     "📚 Educational insights\n" +
     "🌐 Official information\n\n" +
@@ -345,7 +345,7 @@ function marketResultKeyboard(symbol) {
 
 async function showMarketSelector(ctx, edit = false) {
   const message =
-    "<b>📊 GPH LIVE MARKET CHECKER</b>\n" +
+    "<b>📊 𝗚𝗣𝗛 LIVE MARKET CHECKER</b>\n" +
     "━━━━━━━━━━━━━━━━━━━━\n\n" +
     "<b>Select an instrument to view its latest market data.</b>\n\n" +
     "<b>Available instruments: 11</b>\n" +
@@ -523,7 +523,7 @@ bot.catch(err => console.error("Bot error:", err));
 initDatabase().then(() => bot.launch({
   allowedUpdates: []
 })).then(async () => {
-  console.log("GOLD PIPS HUNTER online.");
+  console.log("𝗚𝗢𝗟𝗗 𝗣𝗜𝗣𝗦 𝗛𝗨𝗡𝗧𝗘𝗥 online.");
 
   const publicCommands = [
     { command: "start", description: "𝗢𝗽𝗲𝗻 𝗚𝗣𝗛 𝗺𝗮𝗶𝗻 𝗺𝗲𝗻𝘂" },
@@ -531,7 +531,7 @@ initDatabase().then(() => bot.launch({
     { command: "about", description: "𝗔𝗯𝗼𝘂𝘁 𝗚𝗢𝗟𝗗 𝗣𝗜𝗣𝗦 𝗛𝗨𝗡𝗧𝗘𝗥" },
     { command: "support", description: "𝗖𝗼𝗻𝘁𝗮𝗰𝘁 𝘀𝘂𝗽𝗽𝗼𝗿𝘁" },
     { command: "markets", description: "𝗟𝗶𝘃𝗲 𝗺𝗮𝗿𝗸𝗲𝘁 𝗰𝗵𝗲𝗰𝗸𝗲𝗿" },
-    { command: "tools", description: "𝗖𝗵𝗮𝗻𝗻𝗲𝗹 & 𝗴𝗿𝗼𝘂𝗽 𝘁𝗼𝗼𝗹𝘀" }
+    { command: "tools", description: "𝗘𝘅𝗽𝗹𝗼𝗿𝗲 𝗧𝗲𝗹𝗲𝗴𝗿𝗮𝗺 𝗧𝗼𝗼𝗹𝘀" }
   ];
 
   const adminCommands = [

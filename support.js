@@ -71,7 +71,7 @@ async function editSupportPrompt(ctx, ticket, message, extra = {}) {
 
 async function showSupport(ctx) {
   return ctx.reply(
-    B("💬 GPH SUPPORT CENTER") + "\n\n" +
+    B("💬 𝗚𝗣𝗛 SUPPORT CENTER") + "\n\n" +
     B("Select the category that best describes your problem."),
     { parse_mode: "HTML", ...supportKeyboard() }
   );
@@ -194,7 +194,7 @@ function registerSupport(bot) {
     pending.delete(String(ctx.from.id));
 
     return ctx.editMessageText(
-      B("💬 GPH SUPPORT CENTER") + "\n\n" +
+      B("💬 𝗚𝗣𝗛 SUPPORT CENTER") + "\n\n" +
       B("Your support request was cancelled.") + "\n\n" +
       B("Select a category if you want to start again."),
       { parse_mode: "HTML", ...supportKeyboard() }

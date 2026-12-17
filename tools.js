@@ -129,9 +129,16 @@ async function userIsChatAdmin(ctx, chatId, userId) {
   return member.status === "creator" || member.status === "administrator";
 }
 
+function toolsWelcomeMessage() {
+  return B("𝗘𝗫𝗣𝗟𝗢𝗥𝗘 𝗧𝗘𝗟𝗘𝗚𝗥𝗔𝗠 𝗧𝗢𝗢𝗟𝗦") + "\n\n" +
+    B("Welcome to 𝗚𝗢𝗟𝗗 𝗣𝗜𝗣𝗦 𝗛𝗨𝗡𝗧𝗘𝗥 (𝗚𝗣𝗛)!") + "\n\n" +
+    B("Explore useful Telegram tools for managing your channels and groups and automating everyday tasks.") + "\n\n" +
+    B("More tools and features will be added soon. Stay tuned!");
+}
+
 function registerTools(bot) {
   bot.command("tools", ctx => ctx.reply(
-    "<b>𝗘𝗫𝗣𝗟𝗢𝗥𝗘 𝗧𝗘𝗟𝗘𝗚𝗥𝗔𝗠 𝗧𝗢𝗢𝗟𝗦</b>",
+    toolsWelcomeMessage(),
     { parse_mode: "HTML", ...entryKeyboard() }
   ));
 
@@ -147,7 +154,7 @@ function registerTools(bot) {
   bot.action("TOOLS:BACK", async ctx => {
     await ctx.answerCbQuery();
     return ctx.editMessageText(
-      "<b>𝗘𝗫𝗣𝗟𝗢𝗥𝗘 𝗧𝗘𝗟𝗘𝗚𝗥𝗔𝗠 𝗧𝗢𝗢𝗟𝗦</b>",
+      toolsWelcomeMessage(),
       { parse_mode: "HTML", ...entryKeyboard() }
     );
   });
