@@ -14,12 +14,20 @@ const bot = new Telegraf(token);
 
 bot.use(async (ctx, next) => {
   const wrap = value => {
-    const text = String(value);
-    const hasHtmlFormatting =
-      /<\/?(?:b|strong|i|em|u|s|code|pre|a)(?:\s|>)/i.test(text);
+    const parts = String(value).split(/(<[^>]+>)/g);
+    let insideCode = 0;
 
-    return hasHtmlFormatting ? text : "<b>" + text + "</b>";
-  };;
+    return parts.map(part => {
+      if (part.startsWith("<") && part.endsWith(">")) {
+        if (/^<(code|pre)(?:\s|>)/i.test(part)) insideCode++;
+        if (/^<\/(code|pre)\s*>/i.test(part)) insideCode = Math.max(0, insideCode - 1);
+        return part;
+      }
+
+      if (!part || insideCode) return part;
+      return "<b>" + part + "</b>";
+    }).join("");
+  };
 
   if (typeof ctx.reply === "function") {
     const original = ctx.reply.bind(ctx);
@@ -158,9 +166,9 @@ function mainKeyboard() {
 
 const pages = {
   ABOUT: {
-    title: "👑 ABOUT 𝗚𝗢𝗟𝗗 𝗣𝗜𝗣𝗦 𝗛𝗨𝗡𝗧𝗘𝗥",
+    title: "👑 ABOUT Gold Pips Hunter",
     body:
-      "Welcome to <b>𝗚𝗢𝗟𝗗 𝗣𝗜𝗣𝗦 𝗛𝗨𝗡𝗧𝗘𝗥</b>!\n\n" +
+      "Welcome to <b>Gold Pips Hunter</b>!\n\n" +
       "✨ Your hub for gold-market updates and educational content.\n\n" +
       "📊 Market information\n" +
       "📚 Trading education\n" +
@@ -168,12 +176,12 @@ const pages = {
       "⚠️ Information is educational only. Trading involves risk and no profit is guaranteed."
   },
   HELP: {
-    title: "📚 𝗚𝗣𝗛 HELP CENTER",
+    title: "📚 GPH HELP CENTER",
     body:
       "Welcome to the help center!\n\n" +
       "🏠 /start — Main menu\n" +
       "📚 /help — Help center\n" +
-      "👑 /about — About 𝗚𝗣𝗛\n" +
+      "👑 /about — About GPH\n" +
       "🆔 /id — Your Telegram ID\n" +
       "💬 /support — Contact support\n" +
       "📊 /market — Live market checker\n\n" +
@@ -185,7 +193,7 @@ const pages = {
   },
   TERMS: {
     title: "📜 TERMS OF USE",
-    body: "Please review the official terms before using 𝗚𝗢𝗟𝗗 𝗣𝗜𝗣𝗦 𝗛𝗨𝗡𝗧𝗘𝗥."
+    body: "Please review the official terms before using Gold Pips Hunter."
   }
 };
 
@@ -193,10 +201,10 @@ async function showHome(ctx, edit = false) {
   const name = escapeHtml(ctx.from?.first_name || "Trader");
 
   const message =
-    "✦ <b>𝗚𝗢𝗟𝗗 𝗣𝗜𝗣𝗦 𝗛𝗨𝗡𝗧𝗘𝗥</b> ✦\n" +
+    "✦ <b>Gold Pips Hunter</b> ✦\n" +
     "━━━━━━━━━━━━━━━━━━━━\n\n" +
     "👋 <b>Welcome, " + name + "!</b>\n\n" +
-    "✨ Welcome to your 𝗚𝗣𝗛 control center.\n\n" +
+    "✨ Welcome to your GPH control center.\n\n" +
     "📊 Market updates\n" +
     "📚 Educational insights\n" +
     "🌐 Official information\n\n" +
@@ -345,7 +353,7 @@ function marketResultKeyboard(symbol) {
 
 async function showMarketSelector(ctx, edit = false) {
   const message =
-    "<b>📊 𝗚𝗣𝗛 LIVE MARKET CHECKER</b>\n" +
+    "<b>📊 GPH LIVE MARKET CHECKER</b>\n" +
     "━━━━━━━━━━━━━━━━━━━━\n\n" +
     "<b>Select an instrument to view its latest market data.</b>\n\n" +
     "<b>Available instruments: 11</b>\n" +
@@ -509,7 +517,7 @@ bot.action(/^MARKET:PAIR:([A-Z0-9]+)$/, async ctx => {
 });
 
 bot.action(/^MARKET:REFRESH:([A-Z0-9]+)$/, async ctx => {
-  await ctx.answerCbQuery("Updating market data...");
+  await ctx.answerCbQuery("𝗨𝗽𝗱𝗮𝘁𝗶𝗻𝗴 𝗺𝗮𝗿𝗸𝗲𝘁 𝗱𝗮𝘁𝗮...");
   return showMarketQuote(ctx, ctx.match[1], true);
 });
 
@@ -523,15 +531,15 @@ bot.catch(err => console.error("Bot error:", err));
 initDatabase().then(() => bot.launch({
   allowedUpdates: []
 })).then(async () => {
-  console.log("𝗚𝗢𝗟𝗗 𝗣𝗜𝗣𝗦 𝗛𝗨𝗡𝗧𝗘𝗥 online.");
+  console.log("Gold Pips Hunter online.");
 
   const publicCommands = [
-    { command: "start", description: "𝗢𝗽𝗲𝗻 𝗚𝗣𝗛 𝗺𝗮𝗶𝗻 𝗺𝗲𝗻𝘂" },
+    { command: "start", description: "𝗢𝗽𝗲𝗻 GPH 𝗺𝗮𝗶𝗻 𝗺𝗲𝗻𝘂" },
     { command: "help", description: "𝗢𝗽𝗲𝗻 𝗵𝗲𝗹𝗽 𝗰𝗲𝗻𝘁𝗲𝗿" },
-    { command: "about", description: "𝗔𝗯𝗼𝘂𝘁 𝗚𝗢𝗟𝗗 𝗣𝗜𝗣𝗦 𝗛𝗨𝗡𝗧𝗘𝗥" },
+    { command: "about", description: "𝗔𝗯𝗼𝘂𝘁 Gold Pips Hunter" },
     { command: "support", description: "𝗖𝗼𝗻𝘁𝗮𝗰𝘁 𝘀𝘂𝗽𝗽𝗼𝗿𝘁" },
     { command: "markets", description: "𝗟𝗶𝘃𝗲 𝗺𝗮𝗿𝗸𝗲𝘁 𝗰𝗵𝗲𝗰𝗸𝗲𝗿" },
-    { command: "tools", description: "𝗘𝘅𝗽𝗹𝗼𝗿𝗲 𝗧𝗲𝗹𝗲𝗴𝗿𝗮𝗺 𝗧𝗼𝗼𝗹𝘀" }
+    { command: "tools", description: "Explore Telegram Tools" }
   ];
 
   const adminCommands = [

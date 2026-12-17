@@ -71,7 +71,7 @@ async function editSupportPrompt(ctx, ticket, message, extra = {}) {
 
 async function showSupport(ctx) {
   return ctx.reply(
-    B("💬 𝗚𝗣𝗛 SUPPORT CENTER") + "\n\n" +
+    B("💬 GPH SUPPORT CENTER") + "\n\n" +
     B("Select the category that best describes your problem."),
     { parse_mode: "HTML", ...supportKeyboard() }
   );
@@ -127,7 +127,7 @@ function registerSupport(bot) {
     const ticket = pending.get(userId);
 
     if (!ticket || ticket.stage !== "confirm") {
-      return ctx.answerCbQuery("Already submitted or expired.");
+      return ctx.answerCbQuery("𝗔𝗹𝗿𝗲𝗮𝗱𝘆 𝘀𝘂𝗯𝗺𝗶𝘁𝘁𝗲𝗱 𝗼𝗿 𝗲𝘅𝗽𝗶𝗿𝗲𝗱.");
     }
 
     ticket.stage = "submitting";
@@ -194,7 +194,7 @@ function registerSupport(bot) {
     pending.delete(String(ctx.from.id));
 
     return ctx.editMessageText(
-      B("💬 𝗚𝗣𝗛 SUPPORT CENTER") + "\n\n" +
+      B("💬 GPH SUPPORT CENTER") + "\n\n" +
       B("Your support request was cancelled.") + "\n\n" +
       B("Select a category if you want to start again."),
       { parse_mode: "HTML", ...supportKeyboard() }

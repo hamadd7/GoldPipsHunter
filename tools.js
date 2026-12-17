@@ -131,7 +131,7 @@ async function userIsChatAdmin(ctx, chatId, userId) {
 
 function toolsWelcomeMessage() {
   return B("𝗘𝗫𝗣𝗟𝗢𝗥𝗘 𝗧𝗘𝗟𝗘𝗚𝗥𝗔𝗠 𝗧𝗢𝗢𝗟𝗦") + "\n\n" +
-    B("Welcome to 𝗚𝗢𝗟𝗗 𝗣𝗜𝗣𝗦 𝗛𝗨𝗡𝗧𝗘𝗥 (𝗚𝗣𝗛)!") + "\n\n" +
+    B("Welcome to Gold Pips Hunter (GPH)!") + "\n\n" +
     B("Explore useful Telegram tools for managing your channels and groups and automating everyday tasks.") + "\n\n" +
     B("More tools and features will be added soon. Stay tuned!");
 }
@@ -197,13 +197,13 @@ function registerTools(bot) {
     try {
       if (!(await userIsChatAdmin(ctx, chatId, ctx.from.id))) {
         return ctx.answerCbQuery(
-          B("Only a channel or group administrator can verify this permission."),
+          "𝗢𝗻𝗹𝘆 𝗮 𝗰𝗵𝗮𝗻𝗻𝗲𝗹 𝗼𝗿 𝗴𝗿𝗼𝘂𝗽 𝗮𝗱𝗺𝗶𝗻𝗶𝘀𝘁𝗿𝗮𝘁𝗼𝗿 𝗰𝗮𝗻 𝘃𝗲𝗿𝗶𝗳𝘆 𝘁𝗵𝗶𝘀 𝗽𝗲𝗿𝗺𝗶𝘀𝘀𝗶𝗼𝗻.",
           { show_alert: true }
         );
       }
 
       if (!(await botCanApprove(ctx, chatId))) {
-        await ctx.answerCbQuery(B("Permission has not been detected yet."));
+        await ctx.answerCbQuery("𝗣𝗲𝗿𝗺𝗶𝘀𝘀𝗶𝗼𝗻 𝗵𝗮𝘀 𝗻𝗼𝘁 𝗯𝗲𝗲𝗻 𝗱𝗲𝘁𝗲𝗰𝘁𝗲𝗱 𝘆𝗲𝘁.");
         return ctx.editMessageText(
           waitingMessage(),
           {
@@ -214,7 +214,7 @@ function registerTools(bot) {
       }
 
       await saveSetting(chatId, true, ctx.from.id);
-      await ctx.answerCbQuery(B("Permission verified successfully."));
+      await ctx.answerCbQuery("𝗣𝗲𝗿𝗺𝗶𝘀𝘀𝗶𝗼𝗻 𝘃𝗲𝗿𝗶𝗳𝗶𝗲𝗱 𝘀𝘂𝗰𝗰𝗲𝘀𝘀𝗳𝘂𝗹𝗹𝘆.");
 
       return ctx.editMessageText(
         activeMessage(),
@@ -224,7 +224,7 @@ function registerTools(bot) {
       console.error("[TOOLS CHECK]", err.message);
       try {
         await ctx.answerCbQuery(
-          B("Unable to verify permissions. Please try again."),
+          "𝗨𝗻𝗮𝗯𝗹𝗲 𝘁𝗼 𝘃𝗲𝗿𝗶𝗳𝘆 𝗽𝗲𝗿𝗺𝗶𝘀𝘀𝗶𝗼𝗻𝘀. 𝗣𝗹𝗲𝗮𝘀𝗲 𝘁𝗿𝘆 𝗮𝗴𝗮𝗶𝗻.",
           { show_alert: true }
         );
       } catch (_) {}
