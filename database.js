@@ -131,6 +131,15 @@ async function initDatabase() {
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       );
 
+      CREATE TABLE IF NOT EXISTS gph_tool_settings (
+        chat_id BIGINT NOT NULL,
+        tool_key TEXT NOT NULL,
+        enabled BOOLEAN NOT NULL DEFAULT FALSE,
+        updated_by BIGINT,
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        PRIMARY KEY (chat_id, tool_key)
+      );
+
       CREATE INDEX IF NOT EXISTS gph_support_status_idx
         ON gph_support_requests(status, updated_at DESC);
 

@@ -37,6 +37,7 @@ bot.use(async (ctx, next) => {
 });
 const registerAdmin = require("./admin-panel");
 const registerSupport = require("./support");
+const registerTools = require("./tools");
 
 const CHANNEL = "https://t.me/GoldPipsHunter009";
 const PRIVACY = "https://hamadd7.github.io/GoldPipsHunter/privacy.html";
@@ -265,6 +266,7 @@ async function showPageAsMessage(ctx, key) {
 
 registerAdmin(bot, ADMIN_ID);
 registerSupport(bot, ADMIN_ID, showHome);
+registerTools(bot);
 
 bot.start(ctx => showHome(ctx));
 bot.command("hello", ctx => showHome(ctx));
@@ -512,7 +514,9 @@ bot.action("MARKET:CHANGE", async ctx => {
 
 bot.catch(err => console.error("Bot error:", err));
 
-initDatabase().then(() => bot.launch()).then(async () => {
+initDatabase().then(() => bot.launch({
+  allowedUpdates: []
+})).then(async () => {
   console.log("GOLD PIPS HUNTER online.");
 
   const publicCommands = [
@@ -520,7 +524,8 @@ initDatabase().then(() => bot.launch()).then(async () => {
     { command: "help", description: "𝗢𝗽𝗲𝗻 𝗵𝗲𝗹𝗽 𝗰𝗲𝗻𝘁𝗲𝗿" },
     { command: "about", description: "𝗔𝗯𝗼𝘂𝘁 𝗚𝗢𝗟𝗗 𝗣𝗜𝗣𝗦 𝗛𝗨𝗡𝗧𝗘𝗥" },
     { command: "support", description: "𝗖𝗼𝗻𝘁𝗮𝗰𝘁 𝘀𝘂𝗽𝗽𝗼𝗿𝘁" },
-    { command: "markets", description: "𝗟𝗶𝘃𝗲 𝗺𝗮𝗿𝗸𝗲𝘁 𝗰𝗵𝗲𝗰𝗸𝗲𝗿" }
+    { command: "markets", description: "𝗟𝗶𝘃𝗲 𝗺𝗮𝗿𝗸𝗲𝘁 𝗰𝗵𝗲𝗰𝗸𝗲𝗿" },
+    { command: "tools", description: "𝗖𝗵𝗮𝗻𝗻𝗲𝗹 & 𝗴𝗿𝗼𝘂𝗽 𝘁𝗼𝗼𝗹𝘀" }
   ];
 
   const adminCommands = [
