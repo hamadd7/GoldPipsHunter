@@ -71,7 +71,7 @@ async function editSupportPrompt(ctx, ticket, message, extra = {}) {
 
 async function showSupport(ctx) {
   return ctx.reply(
-    B("💬 GPH SUPPORT CENTER") + "\n\n" +
+    B("💬 𝗚𝗣𝗛 𝗦𝗨𝗣𝗣𝗢𝗥𝗧 𝗖𝗘𝗡𝗧𝗘𝗥") + "\n\n" +
     B("Select the category that best describes your problem."),
     { parse_mode: "HTML", ...supportKeyboard() }
   );
@@ -162,7 +162,7 @@ function registerSupport(bot) {
       pending.delete(userId);
 
       return ctx.editMessageText(
-        B("✅ YOUR REQUEST HAS BEEN SUBMITTED") + "\n\n" +
+        B("✅ 𝗬𝗢𝗨𝗥 𝗥𝗘𝗤𝗨𝗘𝗦𝗧 𝗛𝗔𝗦 𝗕𝗘𝗘𝗡 𝗦𝗨𝗕𝗠𝗜𝗧𝗧𝗘𝗗") + "\n\n" +
         B("Ticket ID: #") + B(requestId) + "\n" +
         B("Our support team will contact you through this bot.") + "\n" +
         B("Replies to support messages are disabled."),
@@ -179,7 +179,7 @@ function registerSupport(bot) {
       console.error("[SUPPORT SAVE]", err.message);
 
       return ctx.editMessageText(
-        B("⚠️ COULD NOT SUBMIT YOUR REQUEST") + "\n\n" +
+        B("⚠️ 𝗖𝗢𝗨𝗟𝗗 𝗡𝗢𝗧 𝗦𝗨𝗕𝗠𝗜𝗧 𝗬𝗢𝗨𝗥 𝗥𝗘𝗤𝗨𝗘𝗦𝗧") + "\n\n" +
         B("Please try confirming again shortly."),
         { parse_mode: "HTML", ...confirmKeyboard() }
       );
@@ -194,7 +194,7 @@ function registerSupport(bot) {
     pending.delete(String(ctx.from.id));
 
     return ctx.editMessageText(
-      B("💬 GPH SUPPORT CENTER") + "\n\n" +
+      B("💬 𝗚𝗣𝗛 𝗦𝗨𝗣𝗣𝗢𝗥𝗧 𝗖𝗘𝗡𝗧𝗘𝗥") + "\n\n" +
       B("Your support request was cancelled.") + "\n\n" +
       B("Select a category if you want to start again."),
       { parse_mode: "HTML", ...supportKeyboard() }
@@ -213,7 +213,7 @@ function registerSupport(bot) {
       return editSupportPrompt(
         ctx,
         ticket,
-        B("❌ SUPPORT REQUEST CANCELLED") + "\n\n" +
+        B("❌ 𝗦𝗨𝗣𝗣𝗢𝗥𝗧 𝗥𝗘𝗤𝗨𝗘𝗦𝗧 𝗖𝗔𝗡𝗖𝗘𝗟𝗟𝗘𝗗") + "\n\n" +
         B("You can start again using /support."),
         { parse_mode: "HTML" }
       );
@@ -256,7 +256,7 @@ function registerSupport(bot) {
     return editSupportPrompt(
       ctx,
       ticket,
-      B("📋 CONFIRM YOUR SUPPORT REQUEST") + "\n" +
+      B("📋 𝗖𝗢𝗡𝗙𝗜𝗥𝗠 𝗬𝗢𝗨𝗥 𝗦𝗨𝗣𝗣𝗢𝗥𝗧 𝗥𝗘𝗤𝗨𝗘𝗦𝗧") + "\n" +
       B("━━━━━━━━━━━━━━━━━━━━") + "\n\n" +
       B("Category: ") + B(ticket.category) + "\n\n" +
       B("Problem:") + "\n" +

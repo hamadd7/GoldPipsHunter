@@ -43,7 +43,7 @@ function permissionKeyboard(chatId) {
 }
 
 function permissionMessage() {
-  return B("⚠️ PERMISSION REQUIRED") + "\n\n" +
+  return B("⚠️ 𝗣𝗘𝗥𝗠𝗜𝗦𝗦𝗜𝗢𝗡 𝗥𝗘𝗤𝗨𝗜𝗥𝗘𝗗") + "\n\n" +
     B("To activate Auto Approve Join Requests, grant the bot this administrator permission:") +
     "\n\n" +
     B("Invite Users") +
@@ -52,7 +52,7 @@ function permissionMessage() {
 }
 
 function activeMessage() {
-  return B("✅ AUTO APPROVE IS ACTIVE") + "\n\n" +
+  return B("✅ 𝗔𝗨𝗧𝗢 𝗔𝗣𝗣𝗥𝗢𝗩𝗘 𝗜𝗦 𝗔𝗖𝗧𝗜𝗩𝗘") + "\n\n" +
     B("The required permission has been verified. New join requests will now be handled automatically.");
 }
 
@@ -173,7 +173,7 @@ function registerTools(bot) {
       );
 
       return ctx.editMessageText(
-        B("⚙️ AUTO APPROVE JOIN REQUESTS") + "\n\n" +
+        B("⚙️ 𝗔𝗨𝗧𝗢 𝗔𝗣𝗣𝗥𝗢𝗩𝗘 𝗝𝗢𝗜𝗡 𝗥𝗘𝗤𝗨𝗘𝗦𝗧𝗦") + "\n\n" +
         B("Automatically manage new join requests in your selected channel or group.") +
         "\n\n" +
         B("Select where you want to add the bot:"),
@@ -320,7 +320,7 @@ function registerTools(bot) {
       }
 
       await saveSetting(ctx.chat.id, false, ctx.from.id);
-      return ctx.reply(B("⏸️ AUTO APPROVE JOIN REQUESTS DISABLED"));
+      return ctx.reply(B("⏸️ 𝗔𝗨𝗧𝗢 𝗔𝗣𝗣𝗥𝗢𝗩𝗘 𝗝𝗢𝗜𝗡 𝗥𝗘𝗤𝗨𝗘𝗦𝗧𝗦 𝗗𝗜𝗦𝗔𝗕𝗟𝗘𝗗"));
     } catch (err) {
       console.error("[TOOLS DISABLE]", err.message);
       return ctx.reply(B("Unable to disable this tool. Please try again."));

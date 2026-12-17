@@ -152,6 +152,12 @@ function escapeHtml(value) {
   })[ch]);
 }
 
+function unicodeBold(value) {
+  return String(value).replace(/[A-Z]/g, ch =>
+    String.fromCodePoint(0x1D5D4 + ch.charCodeAt(0) - 65)
+  );
+}
+
 function mainKeyboard() {
   return Markup.inlineKeyboard([
     [
@@ -166,7 +172,7 @@ function mainKeyboard() {
 
 const pages = {
   ABOUT: {
-    title: "👑 ABOUT Gold Pips Hunter",
+    title: "👑 𝗔𝗕𝗢𝗨𝗧 𝗚𝗢𝗟𝗗 𝗣𝗜𝗣𝗦 𝗛𝗨𝗡𝗧𝗘𝗥",
     body:
       "Welcome to <b>Gold Pips Hunter</b>!\n\n" +
       "✨ Your hub for gold-market updates and educational content.\n\n" +
@@ -176,7 +182,7 @@ const pages = {
       "⚠️ Information is educational only. Trading involves risk and no profit is guaranteed."
   },
   HELP: {
-    title: "📚 GPH HELP CENTER",
+    title: "📚 𝗚𝗣𝗛 𝗛𝗘𝗟𝗣 𝗖𝗘𝗡𝗧𝗘𝗥",
     body:
       "Welcome to the help center!\n\n" +
       "🏠 /start — Main menu\n" +
@@ -188,11 +194,11 @@ const pages = {
       "Select a button below for assistance."
   },
   PRIVACY: {
-    title: "🛡️ PRIVACY CENTER",
+    title: "🛡️ 𝗣𝗥𝗜𝗩𝗔𝗖𝗬 𝗖𝗘𝗡𝗧𝗘𝗥",
     body: "Your privacy matters. Open our official privacy policy using the button below."
   },
   TERMS: {
-    title: "📜 TERMS OF USE",
+    title: "📜 𝗧𝗘𝗥𝗠𝗦 𝗢𝗙 𝗨𝗦𝗘",
     body: "Please review the official terms before using Gold Pips Hunter."
   }
 };
@@ -201,7 +207,7 @@ async function showHome(ctx, edit = false) {
   const name = escapeHtml(ctx.from?.first_name || "Trader");
 
   const message =
-    "✦ <b>Gold Pips Hunter</b> ✦\n" +
+    "✦ <b>𝗚𝗢𝗟𝗗 𝗣𝗜𝗣𝗦 𝗛𝗨𝗡𝗧𝗘𝗥</b> ✦\n" +
     "━━━━━━━━━━━━━━━━━━━━\n\n" +
     "👋 <b>Welcome, " + name + "!</b>\n\n" +
     "✨ Welcome to your GPH control center.\n\n" +
@@ -332,7 +338,7 @@ function marketPairKeyboard() {
   for (let i = 0; i < MARKET_PAIRS.length; i += 2) {
     const row = MARKET_PAIRS.slice(i, i + 2).map(pair =>
       Markup.button.callback(
-        pair[2] + "  " + pair[0],
+        unicodeBold(pair[2] + "  " + pair[0]),
         "MARKET:PAIR:" + pair[0]
       )
     );
@@ -353,7 +359,7 @@ function marketResultKeyboard(symbol) {
 
 async function showMarketSelector(ctx, edit = false) {
   const message =
-    "<b>📊 GPH LIVE MARKET CHECKER</b>\n" +
+    "<b>📊 𝗚𝗣𝗛 𝗟𝗜𝗩𝗘 𝗠𝗔𝗥𝗞𝗘𝗧 𝗖𝗛𝗘𝗖𝗞𝗘𝗥</b>\n" +
     "━━━━━━━━━━━━━━━━━━━━\n\n" +
     "<b>Select an instrument to view its latest market data.</b>\n\n" +
     "<b>Available instruments: 11</b>\n" +
@@ -534,16 +540,16 @@ initDatabase().then(() => bot.launch({
   console.log("Gold Pips Hunter online.");
 
   const publicCommands = [
-    { command: "start", description: "𝗢𝗽𝗲𝗻 GPH 𝗺𝗮𝗶𝗻 𝗺𝗲𝗻𝘂" },
-    { command: "help", description: "𝗢𝗽𝗲𝗻 𝗵𝗲𝗹𝗽 𝗰𝗲𝗻𝘁𝗲𝗿" },
-    { command: "about", description: "𝗔𝗯𝗼𝘂𝘁 Gold Pips Hunter" },
-    { command: "support", description: "𝗖𝗼𝗻𝘁𝗮𝗰𝘁 𝘀𝘂𝗽𝗽𝗼𝗿𝘁" },
-    { command: "markets", description: "𝗟𝗶𝘃𝗲 𝗺𝗮𝗿𝗸𝗲𝘁 𝗰𝗵𝗲𝗰𝗸𝗲𝗿" },
-    { command: "tools", description: "Explore Telegram Tools" }
+    { command: "start", description: unicodeBold("OPEN GOLD PIPS HUNTER MAIN MENU") },
+    { command: "help", description: unicodeBold("OPEN HELP CENTER") },
+    { command: "about", description: unicodeBold("ABOUT GOLD PIPS HUNTER") },
+    { command: "support", description: unicodeBold("CONTACT SUPPORT") },
+    { command: "markets", description: unicodeBold("LIVE MARKET CHECKER") },
+    { command: "tools", description: unicodeBold("EXPLORE TELEGRAM TOOLS") }
   ];
 
   const adminCommands = [
-    { command: "admin", description: "𝗢𝗽𝗲𝗻 𝗢𝘄𝗻𝗲𝗿 𝗔𝗱𝗺𝗶𝗻 𝗣𝗮𝗻𝗲𝗹" }
+    { command: "admin", description: unicodeBold("OPEN OWNER ADMIN PANEL") }
   ];
 
   await bot.telegram.setMyCommands([], {

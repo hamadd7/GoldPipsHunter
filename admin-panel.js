@@ -67,7 +67,7 @@ async function showHome(ctx, edit = false) {
   const stats = await getStats();
 
   const message =
-    B("👑 OWNER ADMIN PANEL") + "\n" +
+    B("👑 𝗢𝗪𝗡𝗘𝗥 𝗔𝗗𝗠𝗜𝗡 𝗣𝗔𝗡𝗘𝗟") + "\n" +
     B("━━━━━━━━━━━━━━━━━━━━") + "\n\n" +
     B("👥 Total Registered Users: ") + B(stats.total) + "\n" +
     B("🚫 Banned Users: ") + B(stats.banned) + "\n\n" +
@@ -113,7 +113,7 @@ async function showSupportList(ctx) {
   const previousIds = showSupportList.messageIds || [];
 
   const header =
-    B("📩 SUPPORT INBOX") + "\n\n" +
+    B("📩 𝗦𝗨𝗣𝗣𝗢𝗥𝗧 𝗜𝗡𝗕𝗢𝗫") + "\n\n" +
     B("Open requests: ") + B(result.rows.length) + "\n" +
     B("Showing latest 20 open requests.") + "\n" +
     B("Each request has its own Reply and Close buttons below.");
@@ -152,7 +152,7 @@ async function showSupportList(ctx) {
 
   for (const ticket of result.rows) {
     const message =
-      B("📩 SUPPORT REQUEST #") + B(ticket.id) + "\n\n" +
+      B("📩 𝗦𝗨𝗣𝗣𝗢𝗥𝗧 𝗥𝗘𝗤𝗨𝗘𝗦𝗧 #") + B(ticket.id) + "\n\n" +
       B("Name: ") + B(ticket.display_name || "Unknown") + "\n" +
       B("Username: ") + B(ticket.username ? "@" + ticket.username : "Not set") + "\n" +
       B("User ID: ") + B(ticket.telegram_user_id) + "\n" +
@@ -206,7 +206,7 @@ async function showUser(ctx, id) {
   }
 
   return ctx.editMessageText(
-    B("👤 USER DETAILS") + "\n\n" +
+    B("👤 𝗨𝗦𝗘𝗥 𝗗𝗘𝗧𝗔𝗜𝗟𝗦") + "\n\n" +
     B("Name: ") + B(user.display_name || "Unknown") + "\n" +
     B("Username: ") + B(user.username ? "@" + user.username : "Not set") + "\n" +
     B("Telegram ID: ") + B(user.telegram_user_id) + "\n" +
@@ -350,7 +350,7 @@ function registerAdmin(bot, ADMIN_ID) {
         pending.set(String(ctx.from.id), task);
 
         return ctx.editMessageText(
-          B("📩 SUPPORT REPLY") + "\n\n" +
+          B("📩 𝗦𝗨𝗣𝗣𝗢𝗥𝗧 𝗥𝗘𝗣𝗟𝗬") + "\n\n" +
           B("Request: #") + B(id) + "\n" +
           B("Send your reply below. It will be delivered to the user."),
           {
@@ -394,7 +394,7 @@ function registerAdmin(bot, ADMIN_ID) {
         ).join("\n\n");
 
         return ctx.editMessageText(
-          B("📩 SUPPORT REQUEST #") + B(ticket.id) + "\n\n" +
+          B("📩 𝗦𝗨𝗣𝗣𝗢𝗥𝗧 𝗥𝗘𝗤𝗨𝗘𝗦𝗧 #") + B(ticket.id) + "\n\n" +
           B("Name: ") + B(ticket.display_name || "Unknown") + "\n" +
           B("Username: ") + B(ticket.username ? "@" + ticket.username : "Not set") + "\n" +
           B("User ID: ") + B(ticket.telegram_user_id) + "\n" +
@@ -421,7 +421,7 @@ function registerAdmin(bot, ADMIN_ID) {
         pending.set(String(ctx.from.id), task);
 
         return ctx.editMessageText(
-          B("📢 NEW ANNOUNCEMENT") + "\n\n" +
+          B("📢 𝗡𝗘𝗪 𝗔𝗡𝗡𝗢𝗨𝗡𝗖𝗘𝗠𝗘𝗡𝗧") + "\n\n" +
           B("Send the announcement text below.") + "\n" +
           B("Maximum length: 3000 characters.") + "\n\n" +
           B("A preview will appear before delivery."),
@@ -438,7 +438,7 @@ function registerAdmin(bot, ADMIN_ID) {
         const task = pending.get(String(ctx.from.id));
         if (!task || task.type !== "BROADCAST_CONFIRM") {
           return ctx.editMessageText(
-            B("⚠️ BROADCAST EXPIRED") + "\n\n" +
+            B("⚠️ 𝗕𝗥𝗢𝗔𝗗𝗖𝗔𝗦𝗧 𝗘𝗫𝗣𝗜𝗥𝗘𝗗") + "\n\n" +
             B("Please start again from the Admin Panel."),
             { parse_mode: "HTML", ...homeKeyboard() }
           );
@@ -461,7 +461,7 @@ function registerAdmin(bot, ADMIN_ID) {
           try {
             await ctx.telegram.sendMessage(
               String(users[i].telegram_user_id),
-              B("📢 ANNOUNCEMENT") + "\n\n" +
+              B("📢 𝗔𝗡𝗡𝗢𝗨𝗡𝗖𝗘𝗠𝗘𝗡𝗧") + "\n\n" +
               B(task.text) + "\n\n" +
               B("Replies are not monitored."),
               { parse_mode: "HTML" }
@@ -479,7 +479,7 @@ function registerAdmin(bot, ADMIN_ID) {
         return editPendingMessage(
           ctx,
           task,
-          B("📢 BROADCAST COMPLETED") + "\n\n" +
+          B("📢 𝗕𝗥𝗢𝗔𝗗𝗖𝗔𝗦𝗧 𝗖𝗢𝗠𝗣𝗟𝗘𝗧𝗘𝗗") + "\n\n" +
           B("Total recipients: ") + B(users.length) + "\n" +
           B("Successfully sent: ") + B(sent) + "\n" +
           B("Failed: ") + B(failed),
@@ -491,7 +491,7 @@ function registerAdmin(bot, ADMIN_ID) {
         const stats = await getStats();
 
         return ctx.editMessageText(
-          B("📊 BOT STATISTICS") + "\n\n" +
+          B("📊 𝗕𝗢𝗧 𝗦𝗧𝗔𝗧𝗜𝗦𝗧𝗜𝗖𝗦") + "\n\n" +
           B("Total Registered Users: ") + B(stats.total) + "\n" +
           B("Banned Users: ") + B(stats.banned),
           {
@@ -552,7 +552,7 @@ function registerAdmin(bot, ADMIN_ID) {
           : B("No users found on this page.");
 
         return ctx.editMessageText(
-          B("👥 REGISTERED USERS") + "\n\n" + list,
+          B("👥 𝗥𝗘𝗚𝗜𝗦𝗧𝗘𝗥𝗘𝗗 𝗨𝗦𝗘𝗥𝗦") + "\n\n" + list,
           { parse_mode: "HTML", ...keyboard(buttons) }
         );
       }
@@ -587,7 +587,7 @@ function registerAdmin(bot, ADMIN_ID) {
         });
 
         return ctx.editMessageText(
-          B("👤 USER ACCOUNT ACTION") + "\n\n" +
+          B("👤 𝗨𝗦𝗘𝗥 𝗔𝗖𝗖𝗢𝗨𝗡𝗧 𝗔𝗖𝗧𝗜𝗢𝗡") + "\n\n" +
           B("Action: ") + B(action) + "\n" +
           B("Send the Telegram User ID below."),
           {
@@ -618,7 +618,7 @@ function registerAdmin(bot, ADMIN_ID) {
       if (!message || message.length > 3000) {
         return editPendingMessage(
           ctx, task,
-          B("⚠️ INVALID ANNOUNCEMENT") + "\n\n" +
+          B("⚠️ 𝗜𝗡𝗩𝗔𝗟𝗜𝗗 𝗔𝗡𝗡𝗢𝗨𝗡𝗖𝗘𝗠𝗘𝗡𝗧") + "\n\n" +
           B("Please send a message containing 1–3000 characters."),
           keyboard([
             [Markup.button.callback("❌ 𝗖𝗔𝗡𝗖𝗘𝗟", "OWNER:CANCEL")]
@@ -673,7 +673,7 @@ function registerAdmin(bot, ADMIN_ID) {
         if (!ticket || ticket.status !== "open") {
           return editPendingMessage(
             ctx, task,
-            B("⚠️ SUPPORT REQUEST CLOSED") + "\n\n" +
+            B("⚠️ 𝗦𝗨𝗣𝗣𝗢𝗥𝗧 𝗥𝗘𝗤𝗨𝗘𝗦𝗧 𝗖𝗟𝗢𝗦𝗘𝗗") + "\n\n" +
             B("This ticket is no longer open. No reply was sent."),
             homeKeyboard()
           );
